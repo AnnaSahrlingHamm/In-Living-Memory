@@ -2,7 +2,6 @@ import React, { useEffect, useState } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
 import { api } from '../api'
 import NavBar from '../components/NavBar'
-import LayoutWrapper from '../layouts/LayoutWrapper'
 import '../styles/mymemorials.css'
 import {
   HOTSPOTS_3x3_MOBILE,
@@ -18,10 +17,12 @@ import wallDesktop from '../assets/images/lantern-wall.webp'
 import wallTablet from '../assets/images/lantern-wall.webp'
 import lanternLit from '../assets/images/lit-lantern.png'
 import lanternDim from '../assets/images/unlit-lantern.png'
+import { useMe } from '../hooks/useMe'
 
 export default function MyMemorials() {
   const [items, setItems] = useState([])
   const navigate = useNavigate()
+  const { me, loading: meLoading } = useMe()
 
   useEffect(() => {
     api('/memorials/mine')
@@ -45,8 +46,15 @@ export default function MyMemorials() {
   }
 
   return (
-    <LayoutWrapper>
-      <NavBar title="My Memorials" />
+    <section>
+      <NavBar
+        userName={me?.name || ''} 
+        menuItems={[
+          { label: 'Mina minnesidor', to: '/my' },
+          { label: 'Skapa ny minnessida', to: '/add' },
+          { label: 'Logga ut', href: '/api/auth/logout' },
+        ]}
+      />
       <section className="wall">
         <div className="wall-stage">
           <picture>
@@ -56,37 +64,38 @@ export default function MyMemorials() {
           </picture>
 
           {/* 🔹 mappa items → hotspots i samma ordning */}
-          {hotspots.map((p, i) => {
-            const item = items[i] // i = plats i ordningen (rad för rad)
-            const lit = !!item
-            const style = {
-              left: `${p.x}%`,
-              top: `${p.y}%`,
-              backgroundImage: `url(${lit ? lanternLit : lanternDim})`,
-            }
-
-            return item ? (
+          {hotspots.map((p, i) => (
+            items[i] ? (
               <Link
                 key={i}
-                to={`/memorial/${item.slug}`}
-                className={`hotspot ${lit ? 'is-lit' : ''}`}
-                style={style}
+                to={`/memorial/${items[i].slug}`}
+                className="hotspot is-lit"
+                style={{
+                  left: `${p.x}%`,
+                  top: `${p.y}%`,
+                  backgroundImage: `url(${lanternLit})`,
+                }}
               >
-                <span className="label">{item.name}</span>
+                <span className="label">{items[i].name}</span>
               </Link>
             ) : (
               <button
                 key={i}
                 className="hotspot"
-                style={{ ...style, opacity: 0.35 }}
+                style={{
+                  left: `${p.x}%`,
+                  top: `${p.y}%`,
+                  backgroundImage: `url(${lanternDim})`,
+                  opacity: 0.35,
+                }}
                 onClick={() => navigate('/add')}
               >
                 <span className="label">Ledig plats</span>
               </button>
             )
-          })}
+          ))}
         </div>
       </section>
-    </LayoutWrapper>
+    </section>
   )
 }

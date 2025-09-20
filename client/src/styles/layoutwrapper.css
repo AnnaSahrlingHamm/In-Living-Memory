@@ -1,0 +1,30 @@
+/* Layout wrapper should never introduce a visible background or gap */
+*,
+*::before,
+*::after { box-sizing: border-box; }
+
+html, body, #root {
+  background: #000;          /* page background = black */
+  margin: 0;
+  padding: 0;
+}
+
+.shell {
+  min-height: 100vh;         /* full height page */
+  background: transparent;   /* no white! */
+  margin: 0;
+  padding: 0;
+}
+
+.panel {
+  background: transparent;   /* was likely white */
+  margin: 0;                 /* kill any collapsing top margin */
+  padding: 0;                /* remove top padding that can look like a stripe */
+  border: 0;
+  box-shadow: none;
+}
+
+.panel > :first-child { margin-top: 0; }
+
+/* optional: if you keep a global .container somewhere, make sure it’s transparent */
+.container { background: transparent; }

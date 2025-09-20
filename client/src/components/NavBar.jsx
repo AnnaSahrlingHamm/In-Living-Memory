@@ -4,21 +4,19 @@ import { Link } from 'react-router-dom'
 
 /**
  * Props:
- *  - title?: string
- *  - left?: ReactNode
- *  - right?: ReactNode
  *  - userName?: string
  *  - menuItems?: { label: string, to?: string, href?: string, onClick?: () => void }[]
+ *  - right?: ReactNode (valfritt – ikon etc)
  */
-export default function NavBar({ title = 'Memorials', left, right, userName, menuItems = [] }) {
+export default function NavBar({ userName, menuItems = [], right, titleOverride }) {
   const [open, setOpen] = useState(false)
-  const rootRef = useRef(null)      // ← VIKTIG
-  const buttonRef = useRef(null)    // ← VIKTIG
+  const rootRef = useRef(null)
+  const buttonRef = useRef(null)
 
-  // refs för varje menyitem (roving tabindex)
+  // refs till menyobjekt för keyboard-nav
   const itemRefs = useMemo(() => menuItems.map(() => React.createRef()), [menuItems.length])
 
-  // Stäng vid klick utanför
+  // stäng vid klick utanför
   useEffect(() => {
     const onDown = (e) => {
       if (!open) return
@@ -28,7 +26,7 @@ export default function NavBar({ title = 'Memorials', left, right, userName, men
     return () => document.removeEventListener('mousedown', onDown)
   }, [open])
 
-  // När menyn öppnas: fokusera första item
+  // fokusera första item när menyn öppnas
   useEffect(() => {
     if (open && itemRefs[0]?.current) setTimeout(() => itemRefs[0]?.current?.focus(), 0)
   }, [open, itemRefs])
@@ -65,8 +63,7 @@ export default function NavBar({ title = 'Memorials', left, right, userName, men
       ref: itemRefs[i],
       role: 'menuitem',
       tabIndex: -1,
-      className: 'btn',
-      style: { width: '100%', marginBottom: 8, textAlign: 'left' },
+      className: 'menu-btn',
       onKeyDown: onMenuKeyDown,
       onClick: () => { setOpen(false); it.onClick?.() },
     }
@@ -75,37 +72,33 @@ export default function NavBar({ title = 'Memorials', left, right, userName, men
     return <button key={i} type="button" {...commonProps}>{it.label}</button>
   }
 
+  const titleText = titleOverride ?? userName ? `Välkommen — ${userName}` : 'Välkommen'
+
   return (
-    <div className="container" style={{ paddingBottom: 0 }}>
-      <div
-        className="row"
-        style={{ justifyContent: 'space-between', alignItems: 'center' }}
-        ref={rootRef}
-      >
-        {/* Vänster: menyknapp eller custom left */}
-        <div style={{ position: 'relative' }}>
-          {left ?? (
-            <button
-              ref={buttonRef}
-              className="chip"
-              aria-haspopup="menu"
-              aria-expanded={open}
-              aria-controls="nav-menu"
-              onClick={() => setOpen(v => !v)}
-              onKeyDown={onButtonKeyDown}
-              type="button"
-            >
-              Menu
-            </button>
-          )}
+    <header className="navbar" ref={rootRef}>
+      <div className="navbar-inner">
+        {/* Vänster: menyknapp */}
+        <div className="navbar-left">
+          <button
+            ref={buttonRef}
+            className="menu-toggle"
+            aria-haspopup="menu"
+            aria-expanded={open}
+            aria-controls="nav-menu"
+            onClick={() => setOpen(v => !v)}
+            onKeyDown={onButtonKeyDown}
+            type="button"
+            title="Meny"
+          >
+            ☰
+          </button>
 
           {open && menuItems.length > 0 && (
             <nav
               id="nav-menu"
               role="menu"
-              aria-label="Main menu"
-              className="hero-card"
-              style={{ position: 'absolute', top: 48, left: 0, padding: 10, width: 240, borderRadius: 16 }}
+              aria-label="Huvudmeny"
+              className="menu-panel"
               onKeyDown={onMenuKeyDown}
             >
               {menuItems.map(renderItem)}
@@ -113,14 +106,14 @@ export default function NavBar({ title = 'Memorials', left, right, userName, men
           )}
         </div>
 
-        {/* Titel */}
-        <h2 style={{ margin: 0 }}>{title}</h2>
+        {/* Titel i mitten */}
+        <h1 className="navbar-title">{titleText}</h1>
 
-        {/* Höger: userName eller right */}
-        <div style={{ minWidth: 80, display: 'flex', justifyContent: 'flex-end' }}>
-          {userName ? <span className="chip">Hej, {userName}</span> : (right ?? <span className="chip" aria-hidden> </span>)}
+        {/* Höger (valfritt) */}
+        <div className="navbar-right">
+          {right ?? null}
         </div>
       </div>
-    </div>
+    </header>
   )
 }

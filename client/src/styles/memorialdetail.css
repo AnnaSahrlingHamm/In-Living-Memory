@@ -1,0 +1,153 @@
+/* ===== PAGE / Background ===== */
+.memorial-wall{
+  position: relative;
+  z-index: 0;                 /* new: create stacking context */
+  min-height: 100vh;
+  display: block;
+  background: transparent;
+}
+
+/* Background image (no negative z-index) */
+.memorial-wall::before{
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 0;                 /* was -2 */
+  background: var(--bg-mobile) center/cover no-repeat fixed;
+}
+
+/* Vignette on top of the image, under content */
+.memorial-wall::after{
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 1;                 /* was -1 */
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(0,0,0,0) 60%,
+    rgba(0,0,0,.70) 85%,
+    rgba(0,0,0,1) 100%
+  );
+}
+
+/* Responsive image swaps */
+@media (min-width:768px){
+  .memorial-wall::before{ background-image: var(--bg-tablet); }
+}
+@media (min-width:1024px){
+  .memorial-wall::before{ background-image: var(--bg-desktop); }
+}
+
+/* Put real content above the vignette */
+.navbar,
+.memorial-sheet,
+.fab{
+  position: relative;
+  z-index: 2;
+}
+
+/* ===== NAVBAR ===== */
+.navbar {
+  width: 100%;
+}
+
+/* Inre grid i navbaren får gärna centrera titel, men bredden hålls av 100% */
+.navbar-inner {
+  max-width: min(1200px, 96vw);
+  margin: 0 auto;
+}
+
+.memorial-sheet {
+  /* smal i mobil, lagom i desktop */
+  max-width: clamp(320px, 92vw, 980px);
+  margin: 16px auto 96px;
+  padding: 0 8px;
+  display: grid;
+  gap: 20px;
+ 
+}
+
+/* ===== INNEHÅLL ===== */
+.memorial-content {
+  max-width: min(500px, 60vw);
+  margin: 16px auto 72px;
+  display: grid;
+  gap: 20px;
+}
+
+/* Hero-kortet */
+.detail-hero {
+  background: rgba(255, 255, 255, 0.06);
+  backdrop-filter: blur(2px);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
+}
+
+/* Begränsa hero-bildens höjd och låt den skära snyggt */
+.detail-hero img,
+.detail-hero .resp {
+  display: block;
+  width: 100%;
+  height: clamp(220px, 48vh, 560px);
+  object-fit: cover;
+}
+
+/* Textkortet */
+.detail-body {
+  background: rgba(15, 15, 15, 0.85);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 16px;
+  padding: clamp(14px, 2.5vw, 22px);
+  color: #eae7e1;
+}
+
+/* Letters-sektion */
+.letters {
+  background: rgba(15, 15, 15, 0.85);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 16px;
+  padding: clamp(14px, 2.5vw, 22px);
+}
+
+/* Gör FAB transparent och låt bilden styra storleken */
+.fab{
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 5;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+
+.fab img{
+  display: block;
+  width: clamp(120px, 20vw, 250px);
+  height: auto;
+  filter: drop-shadow(0 6px 16px rgba(0,0,0,.45));
+  transition: transform .15s ease;
+}
+
+.fab:hover img{ transform: translateY(-1px) scale(1.03); }
+
+/* Glow vid skickat */
+@keyframes glow {
+  0%   { transform: scale(1);   filter: drop-shadow(0 6px 16px rgba(0,0,0,.45)) brightness(1); }
+  30%  { transform: scale(1.2); filter: drop-shadow(0 10px 24px rgba(0,0,0,.55)) brightness(1.8); }
+  60%  { transform: scale(1.05);filter: drop-shadow(0 8px 20px rgba(0,0,0,.5)) brightness(1.3); }
+  100% { transform: scale(1);   filter: drop-shadow(0 6px 16px rgba(0,0,0,.45)) brightness(1); }
+}
+.fab.sent img{ animation: glow 1.2s ease; }
+
+/* Den lilla texten under formuläret */
+.letter-hint{
+  margin-top: 6px;
+  font-size: .95rem;
+  color: #cfc9bd;
+  opacity: .9;
+}
+

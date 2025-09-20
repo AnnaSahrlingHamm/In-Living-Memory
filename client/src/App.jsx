@@ -12,7 +12,8 @@ export default function App() {
       <Route path="/" element={<MyMemorials />} />
       <Route path="/my" element={<MyMemorials />} />
       <Route path="/add" element={<AddNewMemorial />} />
-      <Route path="/memorial/:slug" element={<MemorialDetail />} />
+      {/* <Route path="/memorial/:slug" element={<MemorialDetail />} /> */}
+      <Route path="/memorial/preview" element={<MemorialDetail preview />} />
     </Routes>
   )
 }

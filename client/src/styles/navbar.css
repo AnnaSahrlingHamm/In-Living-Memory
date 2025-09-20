@@ -1,0 +1,82 @@
+/* Mobile-first */
+html, body, #root { background: transparent;  margin: 0;
+  padding: 0; }
+
+
+.navbar{
+  position: sticky; top: 0; z-index: 50;
+  padding: 8px 12px;
+  background: rgba(0,0,0,0.85);
+  margin: 0;
+  border: 0;          
+  pointer-events: none; 
+  display: flow-root;             
+}
+.navbar-inner{
+  pointer-events: auto;               /* men själva innehållet är klickbart */
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+}
+
+/* vänster/höger kolumn */
+.navbar-left{ justify-self: start; position: relative; }
+.navbar-right{ justify-self: end; }
+
+/* centrerad titel – varm ljus färg + skugga */
+.navbar-title{
+  margin: 0;
+  justify-self: center;
+  font-size: clamp(18px, 4vw, 28px);
+  color: #f6f1e3;
+  letter-spacing: .3px;
+  text-shadow: 0 1px 2px rgba(0,0,0,.75);
+  font-weight: 600;
+}
+
+/* menyknapp */
+.menu-toggle{
+  background: rgba(255,255,255,.08);
+  color: #f6f1e3;
+  border: 1px solid rgba(255,255,255,.15);
+  border-radius: 999px;
+  padding: .4rem .7rem;
+  line-height: 1;
+  cursor: pointer;
+  backdrop-filter: blur(2px);
+}
+
+/* dropdown-panel – mörk, läsbar mot väggen */
+.menu-panel{
+  position: absolute; top: 44px; left: 0;
+  width: 240px; padding: 10px;
+  background: rgba(10,10,10,.9);
+  border: 1px solid rgba(255,255,255,.12);
+  border-radius: 14px;
+  box-shadow: 0 10px 28px rgba(0,0,0,.55);
+  backdrop-filter: blur(4px);
+}
+
+/* länkar/knappar i panelen */
+.menu-panel .menu-btn{
+  width: 100%;
+  text-align: left;
+  display: block;
+  padding: .55rem .7rem;
+  margin-bottom: 8px;
+  background: rgba(255,255,255,.06);
+  color: #f6f1e3;
+  border: 1px solid rgba(255,255,255,.12);
+  border-radius: 10px;
+  cursor: pointer;
+}
+.menu-panel .menu-btn:hover,
+.menu-panel .menu-btn:focus-visible{
+  background: rgba(255,255,255,.12);
+  outline: none;
+}
+
+@media (min-width: 1024px){
+  .navbar{ padding: 10px 16px; }
+  .navbar-title{ font-size: 30px; }
+}
