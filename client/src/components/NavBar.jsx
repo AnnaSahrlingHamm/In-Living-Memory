@@ -1,6 +1,7 @@
 // src/components/NavBar.jsx
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
+import '../styles/navbar.css'
 
 /**
  * Props:
@@ -78,33 +79,33 @@ export default function NavBar({ userName, menuItems = [], right, titleOverride 
     <header className="navbar" ref={rootRef}>
       <div className="navbar-inner">
         {/* Vänster: menyknapp */}
-        <div className="navbar-left">
-          <button
-            ref={buttonRef}
-            className="menu-toggle"
-            aria-haspopup="menu"
-            aria-expanded={open}
-            aria-controls="nav-menu"
-            onClick={() => setOpen(v => !v)}
-            onKeyDown={onButtonKeyDown}
-            type="button"
-            title="Meny"
-          >
-            ☰
-          </button>
-
-          {open && menuItems.length > 0 && (
-            <nav
-              id="nav-menu"
-              role="menu"
-              aria-label="Huvudmeny"
-              className="menu-panel"
-              onKeyDown={onMenuKeyDown}
+          <div className="navbar-left" onMouseEnter={() => setOpen(true)}onMouseLeave={() => setOpen(false)}>
+            <span
+              ref={buttonRef}
+              className="menu-text"
+              role="button"
+              tabIndex={0}
+              aria-haspopup="menu"
+              aria-expanded={open}
+              aria-controls="nav-menu"
+              onClick={() => setOpen(v => !v)}
+              onKeyDown={onButtonKeyDown}
             >
-              {menuItems.map(renderItem)}
-            </nav>
-          )}
-        </div>
+              Meny
+            </span>
+
+            {open && menuItems.length > 0 && (
+              <nav
+                id="nav-menu"
+                role="menu"
+                aria-label="Huvudmeny"
+                className="menu-panel"
+                onKeyDown={onMenuKeyDown}
+              >
+                {menuItems.map(renderItem)}
+              </nav>
+            )}
+          </div>
 
         {/* Titel i mitten */}
         <h1 className="navbar-title">{titleText}</h1>

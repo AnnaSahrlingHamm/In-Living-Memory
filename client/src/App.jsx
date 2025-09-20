@@ -8,12 +8,12 @@ import AddNewMemorial from './pages/AddNewMemorial'
 export default function App() {
   return (
     <Routes>
-      {/* <Route path="/" element={<Login />} /> */}
-      <Route path="/" element={<MyMemorials />} />
-      <Route path="/my" element={<MyMemorials />} />
-      <Route path="/add" element={<AddNewMemorial />} />
-      {/* <Route path="/memorial/:slug" element={<MemorialDetail />} /> */}
-      <Route path="/memorial/preview" element={<MemorialDetail preview />} />
+      <Route path="/" element={<Login />} />
+      {/* <Route path="/" element={<MyMemorials />} /> */}
+      <Route path="/mymemorials" element={<MyMemorials />} />
+      <Route path="/addmemorial" element={<AddNewMemorial />} />
+      <Route path="/memorial/:slug" element={<MemorialDetail />} />
+      {/* <Route path="/memorial/preview" element={<MemorialDetail preview />} /> */}
     </Routes>
   )
 }

@@ -1,17 +1,22 @@
+
 /* Mobile-first */
 html, body, #root { background: transparent;  margin: 0;
   padding: 0; }
 
 
 .navbar{
-  position: sticky; top: 0; z-index: 50;
+  position: sticky;
+  top: 0;
+  z-index: 50;
   padding: 8px 12px;
-  background: rgba(0,0,0,0.85);
-  margin: 0;
-  border: 0;          
-  pointer-events: none; 
-  display: flow-root;             
+  background: transparent;  
+  border: 0;
+  pointer-events: none;
+  display: flow-root;
+  font-family: 'Monte Carlo', cursive, sans-serif;
+  font-size: 40px;
 }
+
 .navbar-inner{
   pointer-events: auto;               /* men själva innehållet är klickbart */
   display: grid;
@@ -32,6 +37,22 @@ html, body, #root { background: transparent;  margin: 0;
   letter-spacing: .3px;
   text-shadow: 0 1px 2px rgba(0,0,0,.75);
   font-weight: 600;
+}
+
+.menu-text {
+  font-family: 'Monsieur La Doulaise', cursive;
+  font-size: 1.8rem;
+  color: #f6f1e3;
+  cursor: pointer;
+  text-shadow: 0 1px 2px rgba(0,0,0,.75);
+  padding: 0.2em 0.6em;
+  display: inline-block;
+}
+
+
+.menu-panel .menu-btn {
+  font-family: 'Monsieur La Doulaise', cursive;
+  font-size: 1.2rem;
 }
 
 /* menyknapp */

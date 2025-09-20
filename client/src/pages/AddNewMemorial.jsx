@@ -3,7 +3,14 @@ import React, { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { upload } from '../api'
 import NavBar from '../components/NavBar'
-import LayoutWrapper from '../layouts/LayoutWrapper'
+
+// 🖼 samma vägg-bilder som MemorialDetail
+import wallMobile from '../assets/images/lantern-wall-mobile.webp'
+import wallTablet from '../assets/images/lantern-wall.webp'
+import wallDesktop from '../assets/images/lantern-wall.webp'
+
+// ✅ återanvänd samma bakgrund/vignette-stilar
+import '../styles/memorialdetail.css'
 
 export default function AddNewMemorial() {
   const navigate = useNavigate()
@@ -38,31 +45,37 @@ export default function AddNewMemorial() {
       else navigate('/my')
     } catch (err) {
       console.error(err)
-      alert(err.message || 'Kunde inte skapa memorial.')
+      alert(err.message || 'Kunde inte skapa minnessida.')
     } finally {
       setSubmitting(false)
     }
   }
 
   return (
-    <LayoutWrapper>
+    <section
+      className="memorial-wall"
+      style={{
+        '--bg-mobile': `url(${wallMobile})`,
+        '--bg-tablet': `url(${wallTablet})`,
+        '--bg-desktop': `url(${wallDesktop})`,
+      }}
+    >
       <NavBar
-        title="Memorials"
-        left={<button className="chip" onClick={() => navigate(-1)}>Menu</button>}
+        title="Skapa minnessida"
+        left={<button className="chip" onClick={() => navigate(-1)}>← Tillbaka</button>}
         menuItems={[
-          { label: 'My Memorials', to: '/my' },
-          { label: 'Logout', href: '/api/auth/logout' },
+          { label: 'Mina minnessidor', to: '/my' },
+          { label: 'Logga ut', href: '/api/auth/logout' },
         ]}
       />
 
-      {/* EN rubriksektion räcker */}
-      <div className="container center">
-        <h1>Add New Memorial</h1>
-      </div>
+      {/* Innehållet ligger på “arket” som i MemorialDetail */}
+      <div className="memorial-sheet">
+        {/* Form-kort: återanvänd “detail-body” för glas/ram */}
+        <form className="detail-body form-stack" onSubmit={onSubmit}>
+          <h2 style={{ marginTop: 0 }}>Grunduppgifter</h2>
 
-      <div className="container">
-        <form className="form-stack hero-card" onSubmit={onSubmit}>
-          <label>Name of the Deceased</label>
+          <label>Namn på den avlidna</label>
           <input
             className="input"
             value={form.name}
@@ -71,37 +84,42 @@ export default function AddNewMemorial() {
             placeholder="Anna Lindström"
           />
 
-          <label className="mt-2">Birth Date</label>
-          <input
-            type="date"
-            className="input"
-            value={form.birthDate}
-            onChange={(e) => setForm(f => ({ ...f, birthDate: e.target.value }))}
-          />
+          <div className="row" style={{ gap: 12 }}>
+            <div style={{ flex: 1 }}>
+              <label className="mt-2">Födelseår / datum</label>
+              <input
+                type="date"
+                className="input"
+                value={form.birthDate}
+                onChange={(e) => setForm(f => ({ ...f, birthDate: e.target.value }))}
+              />
+            </div>
+            <div style={{ flex: 1 }}>
+              <label className="mt-2">Dödsår / datum</label>
+              <input
+                type="date"
+                className="input"
+                value={form.deathDate}
+                onChange={(e) => setForm(f => ({ ...f, deathDate: e.target.value }))}
+              />
+            </div>
+          </div>
 
-          <label className="mt-2">Date of Passing</label>
-          <input
-            type="date"
-            className="input"
-            value={form.deathDate}
-            onChange={(e) => setForm(f => ({ ...f, deathDate: e.target.value }))}
-          />
-
-          <label className="mt-2">Location</label>
+          <label className="mt-2">Plats</label>
           <input
             className="input"
             value={form.location}
             onChange={(e) => setForm(f => ({ ...f, location: e.target.value }))}
-            placeholder="Lund, Sweden"
+            placeholder="Lund, Sverige"
           />
 
-          <label className="mt-2">Memorial Text</label>
+          <label className="mt-2">Minnestext</label>
           <textarea
             className="input"
             rows={6}
             value={form.bio}
             onChange={(e) => setForm(f => ({ ...f, bio: e.target.value }))}
-            placeholder="Write a short biography or memory…"
+            placeholder="Skriv en minnestext eller biografi…"
           />
 
           <div className="row" style={{ gap: 16, alignItems: 'center', marginTop: 8 }}>
@@ -111,7 +129,7 @@ export default function AddNewMemorial() {
                 checked={!!form.isPublic}
                 onChange={(e) => setForm(f => ({ ...f, isPublic: e.target.checked ? 1 : 0 }))}
               />
-              &nbsp; Public
+              &nbsp; Offentlig sida
             </label>
             <label className="chip">
               <input
@@ -119,11 +137,11 @@ export default function AddNewMemorial() {
                 checked={!!form.allowGuestLetters}
                 onChange={(e) => setForm(f => ({ ...f, allowGuestLetters: e.target.checked ? 1 : 0 }))}
               />
-              &nbsp; Allow guest letters
+              &nbsp; Tillåt gästbrev
             </label>
           </div>
 
-          <label className="mt-2">Upload Cover Photo</label>
+          <label className="mt-2">Omslagsbild</label>
           <label className="upload">
             <input
               type="file"
@@ -131,14 +149,31 @@ export default function AddNewMemorial() {
               onChange={(e) => setFile(e.target.files?.[0] || null)}
               style={{ display: 'none' }}
             />
-            {file ? `📷 ${file.name}` : 'Upload photo'}
+            {file ? `📷 ${file.name}` : 'Ladda upp bild'}
           </label>
 
+          {/* Valfritt: en liten förhandsvisning om bild valts */}
+          {file && (
+            <img
+              alt="Förhandsvisning"
+              className="resp"
+              style={{
+                marginTop: 10,
+                borderRadius: 12,
+                border: '1px solid rgba(255,255,255,.12)',
+                maxHeight: 220,
+                objectFit: 'cover'
+              }}
+              src={URL.createObjectURL(file)}
+              onLoad={e => URL.revokeObjectURL(e.currentTarget.src)}
+            />
+          )}
+
           <button className="btn primary-right mt-2" type="submit" disabled={submitting || !form.name}>
-            {submitting ? 'Creating…' : 'Create Memorial'}
+            {submitting ? 'Skapar…' : 'Skapa minnessida'}
           </button>
         </form>
       </div>
-    </LayoutWrapper>
+    </section>
   )
 }

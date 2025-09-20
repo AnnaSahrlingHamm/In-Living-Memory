@@ -16,7 +16,7 @@ export default function Login() {
   useEffect(() => {
     api("/auth/me")
       .then(({ user }) => {
-        if (user) nav("/admin/memorials")
+        if (user) nav("/mymemorials")
       })
       .catch(() => {})
   }, [nav])
@@ -30,7 +30,7 @@ export default function Login() {
         method: "POST",
         body: JSON.stringify({ email, password }),
       })
-      nav("/admin/memorials") // eller /my-memorials
+      nav("/mymemorials") // eller /my-memorials
     } catch (err) {
       setError(err.message)
     } finally {

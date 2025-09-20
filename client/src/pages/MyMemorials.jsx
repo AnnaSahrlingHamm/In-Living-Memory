@@ -50,9 +50,9 @@ export default function MyMemorials() {
       <NavBar
         userName={me?.name || ''} 
         menuItems={[
-          { label: 'Mina minnesidor', to: '/my' },
-          { label: 'Skapa ny minnessida', to: '/add' },
-          { label: 'Logga ut', href: '/api/auth/logout' },
+          { label: 'Mina minnesidor', to: '/mymemorials' },
+          { label: 'Skapa ny minnessida', to: '/addmemorial' },
+          { label: 'Logga ut', href: '/api/auth/logout', to: '/login' },
         ]}
       />
       <section className="wall">
