@@ -3,6 +3,7 @@ import React, { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { upload } from '../api'
 import NavBar from '../components/NavBar'
+import SiteHeader from '../components/SiteHeader'
 
 // 🖼 samma vägg-bilder som MemorialDetail
 import wallMobile from '../assets/images/lantern-wall-mobile.webp'
@@ -60,15 +61,7 @@ export default function AddNewMemorial() {
         '--bg-desktop': `url(${wallDesktop})`,
       }}
     >
-      <NavBar
-        title="Skapa minnessida"
-        left={<button className="chip" onClick={() => navigate(-1)}>← Tillbaka</button>}
-        menuItems={[
-          { label: 'Mina minnessidor', to: '/my' },
-          { label: 'Logga ut', href: '/api/auth/logout' },
-        ]}
-      />
-
+    <SiteHeader />
       {/* Innehållet ligger på “arket” som i MemorialDetail */}
       <div className="memorial-sheet">
         {/* Form-kort: återanvänd “detail-body” för glas/ram */}

@@ -18,6 +18,7 @@ import wallTablet from '../assets/images/lantern-wall.webp'
 import lanternLit from '../assets/images/lit-lantern.png'
 import lanternDim from '../assets/images/unlit-lantern.png'
 import { useMe } from '../hooks/useMe'
+import SiteHeader from '../components/SiteHeader';
 
 export default function MyMemorials() {
   const [items, setItems] = useState([])
@@ -47,14 +48,7 @@ export default function MyMemorials() {
 
   return (
     <section>
-      <NavBar
-        userName={me?.name || ''} 
-        menuItems={[
-          { label: 'Mina minnesidor', to: '/mymemorials' },
-          { label: 'Skapa ny minnessida', to: '/addmemorial' },
-          { label: 'Logga ut', href: '/api/auth/logout', to: '/login' },
-        ]}
-      />
+      <SiteHeader />
       <section className="wall">
         <div className="wall-stage">
           <picture>

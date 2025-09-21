@@ -8,8 +8,9 @@ import wallMobile from '../assets/images/lantern-wall-mobile.webp'
 import wallDesktop from '../assets/images/lantern-wall.webp'
 import wallTablet from '../assets/images/lantern-wall.webp'
 import letterBox from '../assets/images/letterbox.png'
+import SiteHeader from '../components/SiteHeader'
 // 👉 för preview
-import previewHero from '../assets/images/Maja1.webp'
+//import previewHero from '../assets/images/Maja1.webp'
 
 // 👉 lägg till CSS som innehåller .memorial-wall, .memorial-sheet, .detail-hero m.m.
 import '../styles/memorialdetail.css'
@@ -111,18 +112,8 @@ export default function MemorialDetail({ preview = false }) {
       '--bg-mobile': `url(${wallMobile})`,
       '--bg-tablet': `url(${wallTablet})`,
       '--bg-desktop': `url(${wallDesktop})`,
-    }}
-  >
-      <NavBar
-        title={memorial.name}
-        left={<button className="chip" onClick={() => navigate(-1)}>← Tillbaka</button>}
-        right={<div className="chip">📬</div>}
-        menuItems={[
-          { label: 'Mina minnessidor', to: '/my' },
-          { label: 'Skapa ny minnessida', to: '/add' },
-        ]}
-      />
-
+    }}>
+    <SiteHeader />
       {/* Allt innehåll på “arket” ovanpå väggen */}
       <div className="memorial-sheet">
         {/* HERO */}

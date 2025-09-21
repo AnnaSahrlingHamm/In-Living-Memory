@@ -34,7 +34,7 @@ app.use(session({
 app.use('/api/me', meRoutes)
 
 // statiska bilder
-app.use("/images", express.static(path.join(__dirname, "..", "public", "images")));
+app.use('/images', express.static('server/public/images', { maxAge: '7d' }))
 
 // routers
 app.use("/api/auth", authRouter);

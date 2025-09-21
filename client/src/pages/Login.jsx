@@ -1,47 +1,43 @@
 // src/pages/Login.jsx
-import React, { useState, useEffect } from "react"
-import { useNavigate } from "react-router-dom"
-import { api } from "../api"
-import "../styles/login.css"
-
+import React, { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
+import { api } from "../api";
+import "../styles/login.css";
 
 export default function Login() {
-  const [email, setEmail] = useState("")
-  const [password, setPassword] = useState("")
-  const [error, setError] = useState("")
-  const [loading, setLoading] = useState(false)
-  const nav = useNavigate()
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
+  const nav = useNavigate();
 
   // om redan inloggad, hoppa vidare
   useEffect(() => {
     api("/auth/me")
       .then(({ user }) => {
-        if (user) nav("/mymemorials")
+        if (user) nav("/mymemorials");
       })
-      .catch(() => {})
-  }, [nav])
+      .catch(() => {});
+  }, [nav]);
 
   const onSubmit = async (e) => {
-    e.preventDefault()
-    setLoading(true)
-    setError("")
+    e.preventDefault();
+    setLoading(true);
+    setError("");
     try {
-      await api("/auth/login", {
-        method: "POST",
-        body: JSON.stringify({ email, password }),
-      })
-      nav("/mymemorials") // eller /my-memorials
+      await api("/auth/login", { method: "POST", body: { email, password } });
+      nav("/mymemorials");
     } catch (err) {
-      setError(err.message)
+      setError(err.message);
     } finally {
-      setLoading(false)
+      setLoading(false);
     }
-  }
+  };
 
- return (
-  <div className="login-page">
-    <h1>In Living Memory</h1><br/>
-    <div className="login-box">
+  return (
+    <div className="login-page">
+      <h1>In Living Memory</h1><br/>
+      <div className="login-box">
         <h1>Logga in</h1>
         <form onSubmit={onSubmit}>
           <label>
@@ -62,12 +58,12 @@ export default function Login() {
               required
             />
           </label>
-          {error && <div style={{ color: 'crimson' }}>{error}</div>}
+          {error && <div style={{ color: "crimson" }}>{error}</div>}
           <button type="submit" disabled={loading}>
-            {loading ? 'Loggar in…' : 'Logga in'}
+            {loading ? "Loggar in…" : "Logga in"}
           </button>
         </form>
       </div>
     </div>
-  )
+  );
 }

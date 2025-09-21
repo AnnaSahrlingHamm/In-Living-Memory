@@ -21,7 +21,13 @@ router.post("/login", async (req, res) => {
 
 // POST /api/auth/logout
 router.post("/logout", (req, res) => {
-  req.session.destroy(() => res.json({ ok: true }));
+  req.session.user = null;
+
+  req.session.destroy(err => {
+    
+    res.clearCookie('ilm.sid', { path: '/' });  // <-- byt 'sid' till ditt riktiga namn
+    return res.json({ ok: true });
+    });
 });
 
 // GET /api/auth/me

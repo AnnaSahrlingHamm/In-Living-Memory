@@ -33,17 +33,17 @@ export const HOTSPOTS_3x3_TABLET = [
 
 // Desktop – lite justerade positioner så de står på brädorna
 export const HOTSPOTS_3x3_DESKTOP = [
-  { x: 22, y: 21 },
-  { x: 50, y: 21 },
-  { x: 78, y: 21 },
+  { x: 40, y: 18 },
+  { x: 50, y: 18 },
+  { x: 60, y: 18 },
 
-  { x: 22, y: 49 },
-  { x: 50, y: 49 },
-  { x: 78, y: 49 },
+  { x: 40, y: 39 },
+  { x: 50, y: 39 },
+  { x: 60, y: 39 },
 
-  { x: 22, y: 78 },
-  { x: 50, y: 78 },
-  { x: 78, y: 78 },
+  { x: 40, y: 58 },
+  { x: 50, y: 58 },
+  { x: 60, y: 58 },
 ]
 
 // 🔹 4x3 hotspots – 4 per hylla, 12 totalt

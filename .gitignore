@@ -63,3 +63,4 @@ server/public/uploads/
 *-wal
 *-shm
 
+server/src/utils/imageVariants.js

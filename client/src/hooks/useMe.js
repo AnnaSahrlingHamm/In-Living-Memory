@@ -1,5 +1,6 @@
+// src/hooks/useMe.jsx
 import { useEffect, useState } from 'react'
-import { api } from '../api'   // din helper (bas: /api)
+import { api } from '../api'
 
 export function useMe() {
   const [me, setMe] = useState(null)
@@ -8,18 +9,16 @@ export function useMe() {
 
   useEffect(() => {
     let cancelled = false
-    async function run() {
+    ;(async () => {
       try {
-        const data = await api('/me')     // GET /api/me
-        if (!cancelled) setMe(data)
+        const data = await api('/me') // svarar { user: ... } eller { user: null }
+        if (!cancelled) setMe(data?.user ?? null)
       } catch (e) {
-        // 401 betyder utloggad – inte ett “rött fel”
         if (!cancelled) setError(e)
       } finally {
         if (!cancelled) setLoading(false)
       }
-    }
-    run()
+    })()
     return () => { cancelled = true }
   }, [])
 
