@@ -26,7 +26,7 @@ export default function SiteHeader({ titleOverride }) {
     { label: 'Logga in', to: '/login' },
   ];
 
-  const displayName = me?.name?.trim() || me?.email?.split('@')[0] || '';
+ const displayName = (me?.name?.trim()) || (me?.email?.split('@')[0]) || '';
 
   return (
     <NavBar

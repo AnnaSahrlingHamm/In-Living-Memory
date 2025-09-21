@@ -1,6 +1,7 @@
 
 html, body, #root{
   height: 100%;
+  overflow-x: hidden;      /* förhindra dubbel-scroll */
 }
 
 html, body{
@@ -18,9 +19,10 @@ img, picture, video, canvas, svg{
 h1, h2, h3, h4, p { margin-block: 0; }
 
 /* Om du fortfarande vill ha en generisk container */
-.container{
+/* .container{
   max-width: min(1200px, 92vw);
   margin-inline: auto;
   padding-inline: 8px;
+  overflow:hidden;
 }
-
+ */

@@ -1,4 +1,4 @@
-/* ===== PAGE / Background ===== */
+
 .memorial-wall{
   position: relative;
   z-index: 0;                 /* new: create stacking context */
@@ -150,4 +150,129 @@
   color: #cfc9bd;
   opacity: .9;
 }
+/* ========= LAYOUT-GRID FÖR SIDA ========= */
+
+/* Wrapper för sidans sektioner på arket */
+/* ===== Innehållsgrid (mobile-first) ===== */
+.memorial-grid{
+  display: grid;
+  gap: 20px;
+  /* Mobil: en kolumn i rätt ordning */
+  grid-template-columns: 1fr;
+  grid-template-areas:
+    "hero"
+    "bio"
+    "body"
+    "letters"
+    "related";
+}
+
+@media (min-width: 768px){
+  .memorial-grid{
+    grid-template-columns: 2fr 1.15fr;
+    grid-template-areas:
+      "hero    hero"
+      "bio     bio"
+      "body    letters"
+      "related related";
+  }
+}
+
+
+@media (min-width: 1024px){
+  .memorial-grid{
+    grid-template-columns: 2fr 1.15fr;
+    grid-template-areas:
+      "hero    hero"
+      "bio     bio"
+      "body    letters"
+      "related related";
+  }
+}
+
+/* Koppla sektioner till grid-areas */
+.section-hero    { grid-area: hero; }
+.section-bio     { grid-area: bio; }
+.section-body    { grid-area: body; }
+.section-letters { grid-area: letters; }
+.section-related { grid-area: related; }
+
+/* ===== Bio-kort (utseende + Läs mer) ===== */
+.bio-card{
+  background: rgba(15,15,15,0.85);
+  border: 1px solid rgba(255,255,255,.12);
+  border-radius: 16px;
+  padding: clamp(14px, 2.5vw, 22px);
+  color: #eae7e1;
+}
+
+.bio-card h3{
+  margin: 0 0 8px 0;
+}
+
+.bio-text{
+  white-space: pre-wrap;
+  line-height: 1.6;
+  max-height: 10.5em;          /* ~6–7 rader, justera efter behov */
+  overflow: hidden;
+  transition: max-height .25s ease;
+}
+.bio-text.open{
+  max-height: none;
+}
+
+.link-btn{
+  margin-top: 8px;
+  background: none;
+  border: 0;
+  color: #d9c9a3;
+  text-decoration: underline;
+  cursor: pointer;
+  font: inherit;
+  padding: 0;
+}
+
+/* Justera kortens marginaler så de inte “knuffar” varandra */
+.detail-body,
+.letters,
+.grid.cards {
+  margin: 0;       /* vi låter griden sköta avstånden */
+}
+
+/* Gör kortens innehåll konsekvent */
+.detail-body h3,
+.letters h3,
+.grid.cards h3 {
+  margin-top: 0;
+}
+
+/* Ett smalare, centrerat formulär-kort när vi vill (används på AddNewMemorial) */
+.form-narrow {
+  max-width: 720px;
+  margin-inline: auto;
+}
+
+/* Hjälpklasser för jämnare form-spacing om du vill förstärka det */
+.form-stack > label { margin-top: 8px; font-weight: 500; }
+.form-stack .input, .form-stack textarea, .form-stack select { margin-top: 4px; }
+
+/* Radlayout för små grupper (du använder .row inline) */
+.row { display: flex; gap: 12px; }
+
+/* stacka "Skriv ett brev" vertikalt och ge full bredd */
+.letter-form{
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.letter-form .input,
+.letter-form textarea{
+  width: 100%;
+  box-sizing: border-box;
+}
+
+/* (FAB styles + glow already present in your file) */
+
+
 

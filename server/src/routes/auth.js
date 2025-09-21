@@ -4,7 +4,6 @@ import bcrypt from "bcrypt";
 
 const router = Router();
 
-// POST /api/auth/login { email, password }
 router.post("/login", async (req, res) => {
   const { email, password } = req.body || {};
   if (!email || !password) return res.status(400).json({ error: "Missing credentials" });
@@ -15,7 +14,8 @@ router.post("/login", async (req, res) => {
   const ok = await bcrypt.compare(password, user.passwordHash);
   if (!ok) return res.status(401).json({ error: "Invalid email or password" });
 
-  req.session.user = { id: user.id, email: user.email, role: user.role };
+  // ✅ inkludera name i sessionen
+  req.session.user = { id: user.id, email: user.email, role: user.role, name: user.name ?? null };
   res.json({ user: req.session.user });
 });
 

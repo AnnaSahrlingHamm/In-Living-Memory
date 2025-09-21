@@ -1,19 +1,19 @@
 // 3x3 hotspots – centrerade på varje hylla
 export const HOTSPOTS_3x3_MOBILE = [
   // översta hyllan
-  { x: 22, y: 22 },
-  { x: 50, y: 22 },
-  { x: 78, y: 22 },
+  { x: 27, y: 17 },
+  { x: 45, y: 17 },
+  { x: 63, y: 17 },
 
-  // mittenhyllan
-  { x: 22, y: 50 },
-  { x: 50, y: 50 },
-  { x: 78, y: 50 },
+  // mitte7nhyllan
+  { x: 27, y: 33 },
+  { x: 45, y: 33 },
+  { x: 63, y: 33 },
 
   // nedersta hyllan
-  { x: 22, y: 78 },
-  { x: 50, y: 78 },
-  { x: 78, y: 78 },
+  { x: 27, y: 50 },
+  { x: 45, y: 50 },
+  { x: 63, y: 50 },
 ]
 
 // Tablet – hyllorna sitter lite annorlunda i bilden

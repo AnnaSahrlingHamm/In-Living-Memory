@@ -1,16 +1,11 @@
 // src/pages/AddNewMemorial.jsx
 import React, { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { upload } from '../api'
-import NavBar from '../components/NavBar'
+import { post, api } from '../api'
 import SiteHeader from '../components/SiteHeader'
-
-// 🖼 samma vägg-bilder som MemorialDetail
 import wallMobile from '../assets/images/lantern-wall-mobile.webp'
 import wallTablet from '../assets/images/lantern-wall.webp'
 import wallDesktop from '../assets/images/lantern-wall.webp'
-
-// ✅ återanvänd samma bakgrund/vignette-stilar
 import '../styles/memorialdetail.css'
 
 export default function AddNewMemorial() {
@@ -24,26 +19,39 @@ export default function AddNewMemorial() {
     isPublic: 1,
     allowGuestLetters: 1,
   })
-  const [file, setFile] = useState(null)
+  const [files, setFiles] = useState([]) // multiple
   const [submitting, setSubmitting] = useState(false)
 
   const onSubmit = async (e) => {
     e.preventDefault()
     try {
       setSubmitting(true)
-      const fd = new FormData()
-      fd.append('name', form.name)
-      fd.append('birthDate', form.birthDate || '')
-      fd.append('deathDate', form.deathDate || '')
-      fd.append('location', form.location || '')
-      fd.append('bio', form.bio || '')
-      fd.append('isPublic', form.isPublic ? '1' : '0')
-      fd.append('allowGuestLetters', form.allowGuestLetters ? '1' : '0')
-      if (file) fd.append('coverImage', file)
 
-      const row = await upload('/memorials', fd)
-      if (row?.slug) navigate(`/memorial/${row.slug}`)
-      else navigate('/my')
+      // 1) skapa memorial (JSON)
+      const created = await post('/memorials', {
+        name: form.name,
+        birthDate: form.birthDate || '',
+        deathDate: form.deathDate || '',
+        location: form.location || '',
+        bio: form.bio || '',
+        isPublic: !!form.isPublic,
+        allowGuestLetters: !!form.allowGuestLetters,
+      })
+
+      // 2) om bilder valts: ladda upp dem
+      if (created?.id && files?.length) {
+        const fd = new FormData()
+        for (const f of files) fd.append('images', f)
+        await api(`/memorials/${created.id}/images`, {
+          method: 'POST',
+          body: fd, // låt fetch sätta boundary; api() tar bort Content-Type själv om body är FormData
+        })
+      }
+
+      // 3) gå till detaljsidan
+      if (created?.slug) navigate(`/memorial/${created.slug}`)
+      else navigate('/mymemorials')
+
     } catch (err) {
       console.error(err)
       alert(err.message || 'Kunde inte skapa minnessida.')
@@ -61,11 +69,9 @@ export default function AddNewMemorial() {
         '--bg-desktop': `url(${wallDesktop})`,
       }}
     >
-    <SiteHeader />
-      {/* Innehållet ligger på “arket” som i MemorialDetail */}
+      <SiteHeader />
       <div className="memorial-sheet">
-        {/* Form-kort: återanvänd “detail-body” för glas/ram */}
-        <form className="detail-body form-stack" onSubmit={onSubmit}>
+        <form className="detail-body form-stack form-narrow" onSubmit={onSubmit}>
           <h2 style={{ marginTop: 0 }}>Grunduppgifter</h2>
 
           <label>Namn på den avlidna</label>
@@ -134,33 +140,13 @@ export default function AddNewMemorial() {
             </label>
           </div>
 
-          <label className="mt-2">Omslagsbild</label>
-          <label className="upload">
-            <input
-              type="file"
-              accept="image/*"
-              onChange={(e) => setFile(e.target.files?.[0] || null)}
-              style={{ display: 'none' }}
-            />
-            {file ? `📷 ${file.name}` : 'Ladda upp bild'}
-          </label>
-
-          {/* Valfritt: en liten förhandsvisning om bild valts */}
-          {file && (
-            <img
-              alt="Förhandsvisning"
-              className="resp"
-              style={{
-                marginTop: 10,
-                borderRadius: 12,
-                border: '1px solid rgba(255,255,255,.12)',
-                maxHeight: 220,
-                objectFit: 'cover'
-              }}
-              src={URL.createObjectURL(file)}
-              onLoad={e => URL.revokeObjectURL(e.currentTarget.src)}
-            />
-          )}
+          <label className="mt-2">Bilder till bildspelet (valfritt)</label>
+          <input
+            type="file"
+            accept="image/*"
+            multiple
+            onChange={(e) => setFiles(Array.from(e.target.files || []))}
+          />
 
           <button className="btn primary-right mt-2" type="submit" disabled={submitting || !form.name}>
             {submitting ? 'Skapar…' : 'Skapa minnessida'}

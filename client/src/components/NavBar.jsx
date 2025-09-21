@@ -73,7 +73,7 @@ export default function NavBar({ userName, menuItems = [], right, titleOverride 
     return <button key={i} type="button" {...commonProps}>{it.label}</button>
   }
 
-  const titleText = titleOverride ?? userName ? `Välkommen — ${userName}` : 'Välkommen'
+  const titleText = titleOverride ?? (userName ? `Välkommen, ${userName}` : 'Välkommen');
 
   return (
     <header className="navbar" ref={rootRef}>
