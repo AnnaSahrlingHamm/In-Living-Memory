@@ -3,17 +3,14 @@ import db from "../db.js";
 
 const router = Router();
 
-// Hjälpare för att avgöra visningsrätt
 function canViewMemorial(memorial, user) {
   if (!memorial) return false;
   if (memorial.isPublic) return true;
   if (!user) return false;
   if (memorial.ownerId === user.id) return true;
-  // framtida: kollaboratörer
   return false;
 }
 
-// GET /api/memorials/:id/entries  (respekterar privat/offentligt)
 router.get("/:id/entries", (req, res) => {
   const memorial = db.prepare("SELECT * FROM memorials WHERE id=?").get(req.params.id);
   if (!memorial) return res.status(404).json({ error: "Not found" });
@@ -29,20 +26,17 @@ router.get("/:id/entries", (req, res) => {
   res.json(rows);
 });
 
-// POST /api/memorials/:id/entries  (respekterar privat/offentligt + gästbrev)
 router.post("/:id/entries", (req, res) => {
   const memorial = db.prepare("SELECT * FROM memorials WHERE id=?").get(req.params.id);
   if (!memorial) return res.status(404).json({ error: "Not found" });
 
   const viewer = req.session?.user || null;
 
-  // Privat: endast ägare (senare ev. kollaboratörer)
   if (!memorial.isPublic) {
     if (!viewer || memorial.ownerId !== viewer.id) {
       return res.status(403).json({ error: "Private memorial" });
     }
   } else {
-    // Offentligt: kräv login om inte allowGuestLetters=1
     if (!memorial.allowGuestLetters && !viewer) {
       return res.status(401).json({ error: "Login required" });
     }

@@ -3,21 +3,15 @@ import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import '../styles/navbar.css'
 
-/**
- * Props:
- *  - userName?: string
- *  - menuItems?: { label: string, to?: string, href?: string, onClick?: () => void }[]
- *  - right?: ReactNode (valfritt – ikon etc)
- */
 export default function NavBar({ userName, menuItems = [], right, titleOverride }) {
   const [open, setOpen] = useState(false)
   const rootRef = useRef(null)
   const buttonRef = useRef(null)
 
-  // refs till menyobjekt för keyboard-nav
+  const safeUserName = (userName || '').trim()
+
   const itemRefs = useMemo(() => menuItems.map(() => React.createRef()), [menuItems.length])
 
-  // stäng vid klick utanför
   useEffect(() => {
     const onDown = (e) => {
       if (!open) return
@@ -27,7 +21,6 @@ export default function NavBar({ userName, menuItems = [], right, titleOverride 
     return () => document.removeEventListener('mousedown', onDown)
   }, [open])
 
-  // fokusera första item när menyn öppnas
   useEffect(() => {
     if (open && itemRefs[0]?.current) setTimeout(() => itemRefs[0]?.current?.focus(), 0)
   }, [open, itemRefs])
@@ -73,44 +66,45 @@ export default function NavBar({ userName, menuItems = [], right, titleOverride 
     return <button key={i} type="button" {...commonProps}>{it.label}</button>
   }
 
-  const titleText = titleOverride ?? (userName ? `Välkommen, ${userName}` : 'Välkommen');
+  const titleText = titleOverride ?? (safeUserName ? `Välkommen, ${safeUserName}` : 'Välkommen')
 
   return (
     <header className="navbar" ref={rootRef}>
       <div className="navbar-inner">
-        {/* Vänster: menyknapp */}
-          <div className="navbar-left" onMouseEnter={() => setOpen(true)}onMouseLeave={() => setOpen(false)}>
-            <span
-              ref={buttonRef}
-              className="menu-text"
-              role="button"
-              tabIndex={0}
-              aria-haspopup="menu"
-              aria-expanded={open}
-              aria-controls="nav-menu"
-              onClick={() => setOpen(v => !v)}
-              onKeyDown={onButtonKeyDown}
+        <div
+          className="navbar-left"
+          onMouseEnter={() => setOpen(true)}
+          onMouseLeave={() => setOpen(false)}
+        >
+          <span
+            ref={buttonRef}
+            className="menu-text"
+            role="button"
+            tabIndex={0}
+            aria-haspopup="menu"
+            aria-expanded={open}
+            aria-controls="nav-menu"
+            onClick={() => setOpen(v => !v)}
+            onKeyDown={onButtonKeyDown}
+          >
+            Meny
+          </span>
+
+          {open && menuItems.length > 0 && (
+            <nav
+              id="nav-menu"
+              role="menu"
+              aria-label="Huvudmeny"
+              className="menu-panel"
+              onKeyDown={onMenuKeyDown}
             >
-              Meny
-            </span>
+              {menuItems.map(renderItem)}
+            </nav>
+          )}
+        </div>
 
-            {open && menuItems.length > 0 && (
-              <nav
-                id="nav-menu"
-                role="menu"
-                aria-label="Huvudmeny"
-                className="menu-panel"
-                onKeyDown={onMenuKeyDown}
-              >
-                {menuItems.map(renderItem)}
-              </nav>
-            )}
-          </div>
-
-        {/* Titel i mitten */}
         <h1 className="navbar-title">{titleText}</h1>
 
-        {/* Höger (valfritt) */}
         <div className="navbar-right">
           {right ?? null}
         </div>

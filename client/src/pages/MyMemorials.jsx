@@ -1,7 +1,7 @@
+// src/pages/MyMemorials.jsx
 import React, { useEffect, useState } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
-import { api } from '../api'
-import NavBar from '../components/NavBar'
+import  api  from '../api'
 import '../styles/mymemorials.css'
 import {
   HOTSPOTS_3x3_MOBILE,
@@ -17,23 +17,23 @@ import wallDesktop from '../assets/images/lantern-wall.webp'
 import wallTablet from '../assets/images/lantern-wall.webp'
 import lanternLit from '../assets/images/lit-lantern.png'
 import lanternDim from '../assets/images/unlit-lantern.png'
-import { useMe } from '../hooks/useMe'
-import SiteHeader from '../components/SiteHeader';
+import SiteHeader from '../components/SiteHeader'
 
 export default function MyMemorials() {
   const [items, setItems] = useState([])
   const navigate = useNavigate()
-  const { me, loading: meLoading } = useMe()
 
   useEffect(() => {
+    let cancelled = false
     api('/memorials/mine')
-      .then(setItems)
+      .then(rows => { if (!cancelled) setItems(rows || []) })
       .catch(err => {
-        if (String(err).includes('401')) navigate('/login')
+       
+        console.error('Failed to load my memorials:', err)
       })
-  }, [navigate])
+    return () => { cancelled = true }
+  }, [])
 
-  // 🔹 välj grid (9 eller 12 platser)
   const useFourPerShelf = items.length > 9
   const width = window.innerWidth
 
@@ -57,7 +57,7 @@ export default function MyMemorials() {
             <img className="wall-img" src={wallMobile} alt="Memorial wall" />
           </picture>
 
-          {/* 🔹 mappa items → hotspots i samma ordning */}
+          
           {hotspots.map((p, i) => (
             items[i] ? (
               <Link
@@ -82,7 +82,7 @@ export default function MyMemorials() {
                   backgroundImage: `url(${lanternDim})`,
                   opacity: 0.35,
                 }}
-                onClick={() => navigate('/add')}
+                onClick={() => navigate('/addmemorial')}
               >
                 <span className="label">Ledig plats</span>
               </button>

@@ -1,75 +1,108 @@
 /* ========== Base (mobile-first) ========== */
-@import url('https://fonts.googleapis.com/css2?family=Sirivennela&display=swap');
-
+@import url('https://fonts.googleapis.com/css2?family=MonteCarlo&display=swap');
 
 .login-page {
   min-height: 100vh;
   display: flex;
+  flex-direction: column;    
   align-items: center;     
   justify-content: center; 
   padding: 16px;
   box-sizing: border-box;
 
-
   background-color: #000;
   background-image: url('../assets/images/vecteezy_man-holding-a-candle_1376957_by_wichan_yodsawai.webp');
   background-repeat: no-repeat;
   background-position: left bottom;
-  background-size: 300px auto; 
+  background-size: 300px auto;
+  font-family: 'MonteCarlo', cursive;
 }
 
-h1 {
-    font-family: 'Sirivennela', serif;
-    color: burlywood;
-    text-align: center;
-    margin-bottom: 1.5rem;
-    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.7);
-
+.login-page > h1 {
+  font-size: clamp(2rem, 8vw, 4.5rem); 
+  color: #d9c9a3;
+  text-align: center;
+  margin-bottom: 2rem;
+  text-shadow: 2px 2px 6px rgba(0, 0, 0, 0.7);
 }
 
 .login-box {
-  background: rgba(255, 255, 255, 0.9);
-  background-color: #000;
+  background: rgba(0, 0, 0, 0.8);
   padding: 1.5rem;
   border-radius: 16px;
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
   width: 100%;
   max-width: 300px;
+  color: #f0e8d8;
 }
 
 .login-box h1 {
   text-align: center;
   margin-bottom: 1rem;
+  font-size: 1.5rem;
+  color: #d9c9a3;
 }
 
 .login-box label {
   display: block;
-  font-size: 0.95rem;
+  font-size: 1.5rem;
   margin-bottom: 0.35rem;
 }
 
 .login-box input {
   width: 100%;
-  padding: 0.65rem;
-  margin-bottom: 0.9rem;
-  border: 1px solid #ccc;
+  padding: 0.85rem;            
+  margin-bottom: 1.1rem;
+  border: 1px solid #555;
   border-radius: 8px;
   background: #fff;
+  font-size: 1.1rem;           
+  color: #000;
 }
 
-.login-box button {
-  width: 100%;
-  padding: 0.6rem;
-  background: #0066cc;
-  color: #fff;
+
+.login-link {
+  background: none;
   border: none;
-  border-radius: 8px;
-  font-size: 0.95rem;
+  color: #d9c9a3;
+  text-decoration: underline;
   cursor: pointer;
+  font: inherit;
+  font-size: 1.5rem;
+  padding: 0.5rem 1rem;
+  margin: 12px auto 0;      /* centrerar med auto */
+  display: block;           /* full rad */
+  text-align: center;       /* centrera texten */
+  transition: color 0.2s ease, text-shadow 0.2s ease;
 }
 
-.login-box button:hover {
-  background: #004c99;
+.login-link:hover:not(:disabled) {
+  color: #f1d58a;
+  text-shadow: 0 0 6px rgba(241, 213, 138, 0.6);
+}
+
+.login-link:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  text-shadow: none;
+}
+
+
+.login-button {
+  background: none;
+  border: none;
+  color: #d9c9a3;
+  text-decoration: underline;
+  cursor: pointer;
+  font: inherit;
+  padding: 0;
+}
+
+
+.login-actions {
+  display: flex;
+  justify-content: center;
+  margin-top: 8px;
 }
 
 
@@ -79,11 +112,6 @@ h1 {
     padding: 1.75rem;
     max-width: 340px;
   }
-
-  .login-box button {
-    padding: 0.7rem;
-    font-size: 1rem;
-  }
 }
 
 /* ========== ≥1024px (desktop) ========== */
@@ -92,9 +120,13 @@ h1 {
     padding: 2rem;
     max-width: 360px;
   }
+
+  .login-page {
+    background-size: 600px auto; 
+  }
 }
 
-/* Tillgänglighet: minska animationer vid behov */
+/* Tillgänglighet */
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; }
 }

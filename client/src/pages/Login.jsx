@@ -1,7 +1,6 @@
-// src/pages/Login.jsx
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { api } from "../api";
+import api from "../api";
 import "../styles/login.css";
 
 export default function Login() {
@@ -9,26 +8,33 @@ export default function Login() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
-  const nav = useNavigate();
-
-  // om redan inloggad, hoppa vidare
-  useEffect(() => {
-    api("/auth/me")
-      .then(({ user }) => {
-        if (user) nav("/mymemorials");
-      })
-      .catch(() => {});
-  }, [nav]);
+  const navigate = useNavigate();
 
   const onSubmit = async (e) => {
     e.preventDefault();
-    setLoading(true);
     setError("");
+    setLoading(true);
+    console.log("[Login] submit fired", { email });
+
     try {
-      await api("/auth/login", { method: "POST", body: { email, password } });
-      nav("/mymemorials");
+     
+      const loginRes = await api("/auth/login", {
+        method: "POST",
+        body: { email, password },
+      });
+      console.log("[Login] /auth/login ok:", loginRes);
+
+     
+      const me = await api("/auth/me");
+      console.log("[Login] /auth/me:", me);
+
+      if (!me?.user) throw new Error("Server returned no session after login.");
+
+      
+      navigate("/mymemorials", { replace: true });
     } catch (err) {
-      setError(err.message);
+      console.error("[Login] error:", err);
+      setError(err.message || "Inloggningen misslyckades");
     } finally {
       setLoading(false);
     }
@@ -36,32 +42,38 @@ export default function Login() {
 
   return (
     <div className="login-page">
-      <h1>In Living Memory</h1><br/>
+      <h1>In Living Memory</h1>
       <div className="login-box">
-        <h1>Logga in</h1>
-        <form onSubmit={onSubmit}>
+        <form onSubmit={onSubmit} noValidate>
           <label>
             E-post
             <input
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
+              autoComplete="email"
               required
             />
           </label>
+
           <label>
             Lösenord
             <input
               type="password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
+              autoComplete="current-password"
               required
             />
           </label>
-          {error && <div style={{ color: "crimson" }}>{error}</div>}
-          <button type="submit" disabled={loading}>
-            {loading ? "Loggar in…" : "Logga in"}
-          </button>
+
+          {error && <div style={{ color: "crimson", marginTop: 8 }}>{error}</div>}
+
+          <div className="login-actions">
+            <button type="submit" className="login-link" disabled={loading}>
+              {loading ? "Loggar in…" : "Logga in"}
+            </button>
+          </div>
         </form>
       </div>
     </div>

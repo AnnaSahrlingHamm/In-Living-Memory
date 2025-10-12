@@ -1,7 +1,7 @@
 // server/src/seed-memorials.js
 import db from "./db.js";
 
-// enkel slugify
+
 function slugify(str) {
   return str
     .toLowerCase()
@@ -10,15 +10,15 @@ function slugify(str) {
     .replace(/(^-|-$)+/g, "");
 }
 
-// Hjälpare för säkert namn (din kolumn har CHECK length(name) <= 25)
+
 function clipName(name) {
   return name.length > 25 ? name.slice(0, 25) : name;
 }
 
-// ----- DUMMYDATA -----
+
 const memorials = [
   {
-    ownerId: 1,                                // admin@example.com
+    ownerId: 1,                               
     name: "Anna Lindström",
     birthDate: "1952-01-01",
     deathDate: "2024-02-15",
@@ -29,7 +29,7 @@ const memorials = [
     allowGuestLetters: 1,
   },
   {
-    ownerId: 2,                                // user1@example.com
+    ownerId: 2,                                
     name: "Erik Nilsson",
     birthDate: "1945-05-12",
     deathDate: "2019-08-03",
@@ -52,7 +52,7 @@ const images = [
   { memorial: "Erik Nilsson",   imageUrl: "/uploads/erik2.jpg", caption: "Erik med sin fångst", sortOrder: 1 },
 ];
 
-// ----- INSERTS -----
+
 function upsertMemorial(m) {
   const name = clipName(m.name);
   const slug = slugify(name);
@@ -70,7 +70,7 @@ function upsertMemorial(m) {
     console.log("Inserted memorial:", name);
     return res.lastInsertRowid;
   } catch (err) {
-    // Finns redan → hämta id
+    
     const row = db.prepare(`SELECT id FROM memorials WHERE slug=?`).get(slug);
     if (!row) throw err;
     console.log("Exists memorial:", name);

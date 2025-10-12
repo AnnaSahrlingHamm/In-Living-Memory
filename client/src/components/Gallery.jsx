@@ -1,5 +1,6 @@
 import React, { useEffect, useState, useMemo, useCallback } from "react";
 import '../styles/gallery.css'
+import api from "../api";
 
 
 export default function Gallery({ images = [], auto = true, interval = 4000 }){

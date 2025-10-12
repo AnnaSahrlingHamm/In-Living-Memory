@@ -1,4 +1,4 @@
-// seed-users.js (kör en gång)
+
 import db from "./db.js";
 import bcrypt from "bcrypt";
 

@@ -5,7 +5,8 @@
     "migrate": "node ./src/migrate.js",
     "migrate:add-name": "node src/add-name-to-users.js",
     "seed:users": "node ./src/seed-users.js",
-    "dev": "node ./src/app.js"
+    "dev": "nodemon ./src/app.js",
+    "start": "node ./src/app.js"
   },
   "dependencies": {
     "better-sqlite3": "^9.4.0",
@@ -14,5 +15,8 @@
     "multer": "^1.4.5-lts.1",
     "nanoid": "^5.0.7",
     "sharp": "^0.34.4"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.10"
   }
 }

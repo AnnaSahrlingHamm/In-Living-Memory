@@ -1,4 +1,4 @@
-import { Router } from "express";
+/* import { Router } from "express";
 import db from "../db.js";
 import multer from "multer";
 import path from "path";
@@ -6,7 +6,6 @@ import { nanoid } from "nanoid";
 
 const router = Router();
 
-// Multer för kategori-bilder
 const storage = multer.diskStorage({
   destination: (_, __, cb) => cb(null, "server/public/images/categories"),
   filename: (_, file, cb) => {
@@ -39,3 +38,4 @@ router.post("/", upload.single("image"), (req, res) => {
 });
 
 export default router;
+ */

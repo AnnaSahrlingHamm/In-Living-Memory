@@ -1,43 +1,39 @@
 // src/pages/MemorialDetail.jsx
-import React, { useEffect, useMemo, useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
-import { api, post } from '../api'
-import Gallery from '../components/Gallery'
-import SiteHeader from '../components/SiteHeader'
+import React, { useEffect, useMemo, useState } from 'react';
+import { Link, useParams } from 'react-router-dom';
+import api from '../api';
+import Gallery from '../components/Gallery';
+import SiteHeader from '../components/SiteHeader';
 
-import wallMobile from '../assets/images/lantern-wall-mobile.webp'
-import wallDesktop from '../assets/images/lantern-wall.webp'
-import wallTablet from '../assets/images/lantern-wall.webp'
-import letterBox from '../assets/images/letterbox.png'
+import wallMobile from '../assets/images/lantern-wall-mobile.webp';
+import wallDesktop from '../assets/images/lantern-wall.webp';
+import wallTablet from '../assets/images/lantern-wall.webp';
+import letterBox from '../assets/images/letterbox.png';
 
-import '../styles/memorialdetail.css'
+import '../styles/memorialdetail.css';
 
 function BioSection({ memorial }) {
-  const [open, setOpen] = React.useState(false)
-  if (!memorial) return null
+  const [open, setOpen] = React.useState(false);
+  if (!memorial) return null;
 
-  const bio = memorial.bio || ''
+  const bio = memorial.bio || '';
 
   return (
     <div className="bio-card section-bio">
-      {/* Livsdata / plats */}
       <div className="muted" style={{ marginBottom: 8 }}>
         {memorial.birthDate || '—'} — {memorial.deathDate || '—'}
         {memorial.location ? ` • ${memorial.location}` : ''}
       </div>
 
-      {/* Biografi */}
       {bio && <h3>Biografi</h3>}
       {bio && (
         <>
-          <div className={`bio-text ${open ? 'open' : ''}`}>
-            {bio}
-          </div>
+          <div className={`bio-text ${open ? 'open' : ''}`}>{bio}</div>
           {bio.length > 280 && (
             <button
               className="link-btn"
               type="button"
-              onClick={() => setOpen(v => !v)}
+              onClick={() => setOpen((v) => !v)}
             >
               {open ? 'Visa mindre' : 'Läs mer'}
             </button>
@@ -45,63 +41,80 @@ function BioSection({ memorial }) {
         </>
       )}
     </div>
-  )
+  );
 }
 
 export default function MemorialDetail({ preview = false }) {
-  const { slug } = useParams()
+  const { slug } = useParams();
 
-  const [data, setData] = useState(null)
-  const [entries, setEntries] = useState([])
-  const [images, setImages] = useState([])
-  const [form, setForm] = useState({ title: '', body: '' })
-  const [loading, setLoading] = useState(false)
-  const [justSent, setJustSent] = useState(false)
+  const [data, setData] = useState(null);
+  const [entries, setEntries] = useState([]);
+  const [images, setImages] = useState([]);
+  const [form, setForm] = useState({ title: '', body: '' });
+  const [loading, setLoading] = useState(false);
+  const [justSent, setJustSent] = useState(false);
 
-  const id = useMemo(() => data?.memorial?.id, [data])
+  const id = useMemo(() => data?.memorial?.id, [data]);
 
-  // Hämta memorial via slug
+  // Hämta memorial + related via slug
   useEffect(() => {
-    if (preview || !slug) return
-    api(`/memorials/slug/${slug}`).then(setData).catch(console.error)
-  }, [slug, preview])
+    if (preview || !slug) return;
+    api(`/memorials/slug/${slug}`).then(setData).catch(console.error);
+  }, [slug, preview]);
 
-  // Hämta brev & galleri när id finns
+  // Hämta brev och bilder när vi har ID
   useEffect(() => {
-    if (preview || !id) return
-    Promise.all([
-      api(`/memorials/${id}/entries`),
-      api(`/memorials/${id}/images`),
-    ])
+    if (preview || !id) return;
+    Promise.all([api(`/memorials/${id}/entries`), api(`/memorials/${id}/images`)])
       .then(([rows, imgs]) => {
-        setEntries(rows ?? [])
-        setImages(imgs ?? [])
+        setEntries(rows ?? []);
+        setImages(imgs ?? []);
       })
-      .catch(console.error)
-  }, [id, preview])
+      .catch(console.error);
+  }, [id, preview]);
 
   // Skicka nytt brev
   const addEntry = async (e) => {
-    e.preventDefault()
-    if (preview || !id) return
-    try {
-      setLoading(true)
-      await post(`/memorials/${id}/entries`, form)
-      setForm({ title: '', body: '' })
-      const rows = await api(`/memorials/${id}/entries`)
-      setEntries(rows ?? [])
-      setJustSent(true)
-      setTimeout(() => setJustSent(false), 1200) // glow-reset
-    } catch (err) {
-      console.error(err)
-      alert(err.message || 'Något gick fel när brevet skulle skickas.')
-    } finally {
-      setLoading(false)
-    }
-  }
+    e.preventDefault();
+    if (preview || !id || loading) return;
 
-  if (!data) return <div className="container">Laddar…</div>
-  const { memorial, related } = data
+    const payload = {
+      title: (form.title || '').trim(),
+      body: (form.body || '').trim(),
+    };
+    if (!payload.body) {
+      alert('Skriv något i brevet innan du skickar.');
+      return;
+    }
+
+    try {
+      setLoading(true);
+
+      // POST med nya api-hjälparen
+      await api(`/memorials/${id}/entries`, {
+        method: 'POST',
+        body: payload,
+      });
+
+      setForm({ title: '', body: '' });
+
+      // Hämta uppdaterad lista
+      const rows = await api(`/memorials/${id}/entries`);
+      setEntries(rows ?? []);
+
+      // visa “glow” en kort stund
+      setJustSent(true);
+      setTimeout(() => setJustSent(false), 1200);
+    } catch (err) {
+      console.error(err);
+      alert(err.message || 'Något gick fel när brevet skulle skickas.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  if (!data) return <div className="container">Laddar…</div>;
+  const { memorial, related } = data;
 
   return (
     <section
@@ -116,34 +129,34 @@ export default function MemorialDetail({ preview = false }) {
 
       <div className="memorial-sheet">
         <div className="memorial-grid">
-          {/* GALLERI (ingen cover-fallback) */}
+          {/* Bildspel */}
           <div className="detail-hero section-hero">
             {images.length > 0 ? <Gallery images={images} /> : null}
           </div>
 
-          {/* BIO – egen stor sektion (inkl. datum/ort) */}
+          {/* Bio */}
           <BioSection memorial={memorial} />
 
-          {/* FORMULÄR */}
+          {/* Formulär */}
           <div className="detail-body section-body">
-            <form id="letter-form" onSubmit={addEntry} className="letter-form">
+            <form id="letter-form" onSubmit={addEntry} className="letter-form" noValidate>
               <h3>Skriv ett brev</h3>
               <br />
               <input
                 className="input"
                 placeholder="Titel (valfritt)"
                 value={form.title}
-                onChange={(e) => setForm(f => ({ ...f, title: e.target.value }))}
-                disabled={preview}
+                onChange={(e) => setForm((f) => ({ ...f, title: e.target.value }))}
+                disabled={preview || loading}
               />
               <textarea
                 className="input"
                 rows={6}
                 placeholder={preview ? '(Preview-läge – inget sparas)' : 'Dina ord…'}
                 value={form.body}
-                onChange={(e) => setForm(f => ({ ...f, body: e.target.value }))}
+                onChange={(e) => setForm((f) => ({ ...f, body: e.target.value }))}
                 required
-                disabled={preview}
+                disabled={preview || loading}
               />
             </form>
 
@@ -152,34 +165,40 @@ export default function MemorialDetail({ preview = false }) {
             </p>
           </div>
 
-          {/* TIDIGARE BREV */}
+          {/* Lista av brev */}
           <div className="letters hero-card section-letters">
             <h3 className="mt-3">Tidigare brev</h3>
             {entries.length === 0 && <div className="muted">Inga brev ännu.</div>}
             {entries.map((en) => (
               <div key={en.id} className="row-item">
                 <strong>{en.title || '—'}</strong>
-                <span className="muted">{new Date(en.createdAt).toLocaleDateString()}</span>
-                <div className="muted" style={{ gridColumn: '1 / -1', whiteSpace: 'pre-wrap' }}>
+                <span className="muted">
+                  {new Date(en.createdAt).toLocaleDateString()}
+                </span>
+                <div
+                  className="muted"
+                  style={{ gridColumn: '1 / -1', whiteSpace: 'pre-wrap' }}
+                >
                   {en.body}
                 </div>
               </div>
             ))}
           </div>
 
-          {/* FAB – brevlådan skickar formuläret */}
+          {/* Skicka-knapp (brevlåda) */}
           <button
             className={`fab ${justSent ? 'sent' : ''}`}
             type="submit"
             form="letter-form"
             title="Skicka brevet"
             disabled={loading || preview}
+            aria-busy={loading ? 'true' : undefined}
             aria-label="Skicka brevet"
           >
             <img src={letterBox} alt="Skicka brevet" />
           </button>
 
-          {/* RELATERADE */}
+          {/* Relaterade */}
           <div className="grid cards section-related" style={{ marginTop: 12 }}>
             <h3>Liknande minnessidor</h3>
             {related?.map((m) => (
@@ -193,5 +212,5 @@ export default function MemorialDetail({ preview = false }) {
         </div>
       </div>
     </section>
-  )
+  );
 }

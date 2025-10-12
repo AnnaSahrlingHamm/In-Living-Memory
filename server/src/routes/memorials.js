@@ -6,13 +6,14 @@ import { requireAuth } from "../middleware/requireAuth.js";
 
 const router = Router();
 
-/* ------- helpers ------- */
+/* ---------- Hjälpare ---------- */
 function canViewMemorial(memorial, user) {
   if (!memorial) return false;
   if (memorial.isPublic) return true;
   if (!user) return false;
   return memorial.ownerId === user.id;
 }
+
 function requireOwner(req, res, next) {
   const m = db.prepare("SELECT id, ownerId FROM memorials WHERE id=?").get(req.params.id);
   if (!m) return res.status(404).json({ error: "Not found" });
@@ -24,14 +25,25 @@ function requireOwner(req, res, next) {
   next();
 }
 
-/* ------- public read ------- */
+function makeUniqueSlug(base) {
+  let candidate = base;
+  let i = 2;
+  while (db.prepare("SELECT 1 FROM memorials WHERE slug=?").get(candidate)) {
+    candidate = `${base}-${i++}`;
+  }
+  return candidate;
+}
+
+/* ---------- Publika läs-endpoints ---------- */
+
 router.get("/", (req, res) => {
   const { q } = req.query;
   let sql = `SELECT * FROM memorials WHERE isPublic=1`;
   const params = [];
   if (q) { sql += ` AND name LIKE ?`; params.push(`%${q}%`); }
   sql += ` ORDER BY createdAt DESC`;
-  res.json(db.prepare(sql).all(...params));
+  const rows = db.prepare(sql).all(...params);
+  res.json(rows);
 });
 
 router.get("/slug/:slug", (req, res) => {
@@ -45,7 +57,8 @@ router.get("/slug/:slug", (req, res) => {
 
   const related = memorial.isPublic
     ? db.prepare(`
-        SELECT m.* FROM memorials m
+        SELECT m.*
+        FROM memorials m
         WHERE m.isPublic=1 AND m.id!=?
         ORDER BY m.createdAt DESC
         LIMIT 3
@@ -55,7 +68,8 @@ router.get("/slug/:slug", (req, res) => {
   res.json({ memorial, related });
 });
 
-/* ------- owner view ------- */
+/* ---------- Ägarens vy ---------- */
+
 router.get("/mine", requireAuth, (req, res) => {
   const rows = db.prepare(
     "SELECT * FROM memorials WHERE ownerId=? ORDER BY createdAt DESC"
@@ -63,22 +77,37 @@ router.get("/mine", requireAuth, (req, res) => {
   res.json(rows);
 });
 
-/* ------- create/update/delete (no images here) ------- */
+/* ---------- Skapa / Uppdatera / Ta bort ---------- */
+
 router.post("/", requireAuth, (req, res) => {
   try {
-    const { name, bio, birthDate, deathDate, location, isPublic, allowGuestLetters } = req.body || {};
-    if (!name || name.length > 25) return res.status(400).json({ error: "name required, max 25 chars" });
+    const {
+      name,
+      bio,
+      birthDate,
+      deathDate,
+      location,
+      isPublic,
+      allowGuestLetters
+    } = req.body || {};
 
-    const slug = slugify(name);
+    const nm = (name || "").trim();
+    if (!nm || nm.length > 25) {
+      return res.status(400).json({ error: "name required, max 25 chars" });
+    }
+
+    const baseSlug = slugify(nm);
+    const slug = makeUniqueSlug(baseSlug);
+
     const info = db.prepare(`
-      INSERT INTO memorials (ownerId, name, slug, bio, coverImageUrl, birthDate, deathDate, location, isPublic, allowGuestLetters)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      INSERT INTO memorials
+        (ownerId, name, slug, bio, birthDate, deathDate, location, isPublic, allowGuestLetters)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
     `).run(
       req.session.user.id,
-      name,
+      nm,
       slug,
       bio ?? null,
-      null,                // coverImageUrl not used any more
       birthDate ?? null,
       deathDate ?? null,
       location ?? null,
@@ -98,16 +127,34 @@ router.put("/:id", requireAuth, requireOwner, (req, res) => {
     const prev = db.prepare("SELECT * FROM memorials WHERE id=?").get(req.params.id);
     if (!prev) return res.status(404).json({ error: "Not found" });
 
-    const { name, bio, birthDate, deathDate, location, isPublic, allowGuestLetters } = req.body || {};
-    const nm = name ?? prev.name;
-    if (!nm || nm.length > 25) return res.status(400).json({ error: "name required, max 25 chars" });
+    const {
+      name,
+      bio,
+      birthDate,
+      deathDate,
+      location,
+      isPublic,
+      allowGuestLetters,
+    } = req.body || {};
+
+    const nm = (name ?? prev.name)?.trim();
+    if (!nm || nm.length > 25) {
+      return res.status(400).json({ error: "name required, max 25 chars" });
+    }
+
+    let newSlug = prev.slug;
+    if (nm !== prev.name) {
+      const baseSlug = slugify(nm);
+      newSlug = makeUniqueSlug(baseSlug);
+    }
 
     db.prepare(`
       UPDATE memorials
-      SET name=?, bio=?, birthDate=?, deathDate=?, location=?, isPublic=?, allowGuestLetters=?
+      SET name=?, slug=?, bio=?, birthDate=?, deathDate=?, location=?, isPublic=?, allowGuestLetters=?
       WHERE id=?
     `).run(
       nm,
+      newSlug,
       bio ?? prev.bio,
       birthDate ?? prev.birthDate,
       deathDate ?? prev.deathDate,

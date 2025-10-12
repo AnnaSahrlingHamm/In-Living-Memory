@@ -1,5 +1,5 @@
-import db from "./db.js"; // <-- eftersom filen ligger i samma mapp som db.js
-// resten samma
+import db from "./db.js"; 
+
 const cols = db.prepare("PRAGMA table_info(users)").all();
 const hasName = cols.some(c => c.name === "name");
 

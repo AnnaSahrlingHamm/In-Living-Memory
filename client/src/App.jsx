@@ -1,29 +1,50 @@
-// src/App.jsx (eller där du definierar Router)
-import { Routes, Route } from 'react-router-dom'
+// src/App.jsx
+import { Routes, Route, Navigate } from 'react-router-dom'
 import Login from './pages/Login'
 import MyMemorials from './pages/MyMemorials'
 import MemorialDetail from './pages/MemorialDetail'
 import AddNewMemorial from './pages/AddNewMemorial'
-import RequireAuth from './components/RequireAuth'
+import PrivateRoute from './components/PrivateRoute'
 
 export default function App() {
+  console.log("[App] render");
   return (
     <Routes>
-      <Route path="/" element={<Login />} />
-       <Route
-          path="/mymemorials"
-          element={<RequireAuth><MyMemorials /></RequireAuth>}
-        />
-        <Route
-          path="/addmemorial"
-          element={<RequireAuth><AddNewMemorial /></RequireAuth>}
-        />
-        <Route
-          path="/memorial/:slug"
-          element={<RequireAuth><MemorialDetail /></RequireAuth>}
-        />
-        <Route path="*" element={<Login />} />
-      {/* <Route path="/memorial/preview" element={<MemorialDetail preview />} /> */}
+        <Route path="/login" element={<Login />} />
+      <Route
+        path="/mymemorials"
+        element={
+          <PrivateRoute>
+            <MyMemorials />
+          </PrivateRoute>
+      }
+      />
+      <Route
+        path="/mymemorials"
+        element={
+          <PrivateRoute>
+            <MyMemorials />
+          </PrivateRoute>
+        }
+      />
+      <Route
+        path="/addmemorial"
+        element={
+          <PrivateRoute>
+            <AddNewMemorial />
+          </PrivateRoute>
+        }
+      />
+      <Route
+        path="/memorial/:slug"
+        element={
+          <PrivateRoute>
+            <MemorialDetail />
+          </PrivateRoute>
+        }
+      />
+
+      <Route path="*" element={<Navigate to="/login" replace />} />
     </Routes>
   )
 }

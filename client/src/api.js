@@ -1,60 +1,61 @@
-// src/api.js
-const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:3000/api'
 
-// Basfunktion
-export async function api(path, options = {}) {
-  // se till att path börjar med /api
-  const url = path.startsWith('http')
-    ? path
-    : API_BASE + (path.startsWith('/') ? path : `/${path}`)
+const RAW_BASE = import.meta.env.VITE_API_BASE || 'http://localhost:3000/api';
+export const API_BASE = RAW_BASE.replace(/\/$/, '');
 
-  const isFormData = options.body instanceof FormData
-
-  const headers = {
-    ...(isFormData ? {} : { 'Content-Type': 'application/json' }),
-    ...(options.headers || {})
-  }
-
-  const body =
-    !isFormData && options.body && typeof options.body !== 'string'
-      ? JSON.stringify(options.body)
-      : options.body
-
-  const res = await fetch(url, {
-    credentials: 'include', // viktigt för session-cookies
-    ...options,
-    headers,
-    body
-  })
-
-  if (!res.ok) {
-    let msg = `${res.status} ${res.statusText}`
-    try {
-      const err = await res.json()
-      if (err?.error) msg = err.error
-    } catch {
-      try { msg = await res.text() } catch {}
-    }
-    const error = new Error(msg)
-    error.status = res.status
-    throw error
-  }
-
-  // svar utan body? returnera null
-  const text = await res.text()
-  return text ? JSON.parse(text) : null
+function makeUrl(path) {
+  if (!path) throw new Error('api(path): path saknas');
+ 
+  if (/^https?:\/\//i.test(path)) return path;
+  
+  return `${API_BASE}${path.startsWith('/') ? '' : '/'}${path}`;
 }
 
-// Hjälpare för JSON-requests
-export const post = (path, body) =>
-  api(path, { method: 'POST', body })
+async function toJSON(res) {
+  
+  if (res.status === 204) return null;
 
-export const put = (path, body) =>
-  api(path, { method: 'PUT', body })
+  const ct = res.headers.get('content-type') || '';
+  const data = ct.includes('application/json') ? await res.json() : await res.text();
 
-export const del = (path) =>
-  api(path, { method: 'DELETE' })
+  if (!res.ok) {
+    const msg =
+      (data && data.error) ||
+      (typeof data === 'string' && data.trim()) ||
+      `HTTP ${res.status}`;
+    throw new Error(msg);
+  }
+  return data;
+}
 
-// Hjälpare för FormData (bilder mm)
-export const upload = (path, formData) =>
-  api(path, { method: 'POST', body: formData })
+
+export default async function api(path, options = {}) {
+  const { body, headers, ...rest } = options;
+
+  const init = {
+    method: rest.method || (body ? 'POST' : 'GET'),
+    credentials: 'include',
+    headers: { ...(headers || {}) },
+    ...rest,
+  };
+
+  if (body !== undefined) {
+    if (body instanceof FormData) {
+      
+      init.body = body;
+    } else {
+      init.headers['Content-Type'] = 'application/json';
+      init.body = JSON.stringify(body);
+    }
+  }
+
+  const url = makeUrl(path);
+  const res = await fetch(url, init);
+  return toJSON(res);
+}
+
+
+export const get    = (p, o)        => api(p, { ...(o || {}), method: 'GET' });
+export const post   = (p, body, o)  => api(p, { ...(o || {}), method: 'POST', body });
+export const put    = (p, body, o)  => api(p, { ...(o || {}), method: 'PUT', body });
+export const del    = (p, o)        => api(p, { ...(o || {}), method: 'DELETE' });
+export const upload = (p, fd, o)    => api(p, { ...(o || {}), method: 'POST', body: fd });

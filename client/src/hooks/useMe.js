@@ -1,26 +1,26 @@
-// src/hooks/useMe.jsx
-import { useEffect, useState } from 'react'
-import { api } from '../api'
+import { useEffect, useState } from "react";
+import api from "../api";
 
-export function useMe() {
-  const [me, setMe] = useState(null)
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState(null)
+export default function useMe() {
+  const [user, setUser] = useState(null);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    let cancelled = false
-    ;(async () => {
+    let alive = true;
+    (async () => {
       try {
-        const data = await api('/me') // svarar { user: ... } eller { user: null }
-        if (!cancelled) setMe(data?.user ?? null)
+        const res = await api("/auth/me");
+        if (!alive) return;
+        setUser(res?.user ?? null);
       } catch (e) {
-        if (!cancelled) setError(e)
+        if (!alive) return;
+        setUser(null);
       } finally {
-        if (!cancelled) setLoading(false)
+        if (alive) setLoading(false);
       }
-    })()
-    return () => { cancelled = true }
-  }, [])
+    })();
+    return () => { alive = false; };
+  }, []);
 
-  return { me, loading, error }
+  return { user, loading };
 }

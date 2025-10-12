@@ -1,27 +1,26 @@
 
 .memorial-wall{
   position: relative;
-  z-index: 0;                 /* new: create stacking context */
+  z-index: 0;                 
   min-height: 100vh;
   display: block;
   background: transparent;
 }
 
-/* Background image (no negative z-index) */
+
 .memorial-wall::before{
   content: "";
   position: fixed;
   inset: 0;
-  z-index: 0;                 /* was -2 */
+  z-index: 0;                 
   background: var(--bg-mobile) center/cover no-repeat fixed;
 }
 
-/* Vignette on top of the image, under content */
 .memorial-wall::after{
   content: "";
   position: fixed;
   inset: 0;
-  z-index: 1;                 /* was -1 */
+  z-index: 1;                 
   pointer-events: none;
   background: radial-gradient(
     ellipse at center,
@@ -31,7 +30,6 @@
   );
 }
 
-/* Responsive image swaps */
 @media (min-width:768px){
   .memorial-wall::before{ background-image: var(--bg-tablet); }
 }
@@ -39,7 +37,7 @@
   .memorial-wall::before{ background-image: var(--bg-desktop); }
 }
 
-/* Put real content above the vignette */
+
 .navbar,
 .memorial-sheet,
 .fab{
@@ -52,14 +50,14 @@
   width: 100%;
 }
 
-/* Inre grid i navbaren får gärna centrera titel, men bredden hålls av 100% */
+
 .navbar-inner {
   max-width: min(1200px, 96vw);
   margin: 0 auto;
 }
 
 .memorial-sheet {
-  /* smal i mobil, lagom i desktop */
+ 
   max-width: clamp(320px, 92vw, 980px);
   margin: 16px auto 96px;
   padding: 0 8px;
@@ -68,7 +66,7 @@
  
 }
 
-/* ===== INNEHÅLL ===== */
+
 .memorial-content {
   max-width: min(500px, 60vw);
   margin: 16px auto 72px;
@@ -76,7 +74,7 @@
   gap: 20px;
 }
 
-/* Hero-kortet */
+
 .detail-hero {
   background: rgba(255, 255, 255, 0.06);
   backdrop-filter: blur(2px);
@@ -86,7 +84,7 @@
   box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
 }
 
-/* Begränsa hero-bildens höjd och låt den skära snyggt */
+
 .detail-hero img,
 .detail-hero .resp {
   display: block;
@@ -112,7 +110,7 @@
   padding: clamp(14px, 2.5vw, 22px);
 }
 
-/* Gör FAB transparent och låt bilden styra storleken */
+
 .fab{
   position: fixed;
   right: 20px;
@@ -134,7 +132,7 @@
 
 .fab:hover img{ transform: translateY(-1px) scale(1.03); }
 
-/* Glow vid skickat */
+
 @keyframes glow {
   0%   { transform: scale(1);   filter: drop-shadow(0 6px 16px rgba(0,0,0,.45)) brightness(1); }
   30%  { transform: scale(1.2); filter: drop-shadow(0 10px 24px rgba(0,0,0,.55)) brightness(1.8); }
@@ -143,7 +141,7 @@
 }
 .fab.sent img{ animation: glow 1.2s ease; }
 
-/* Den lilla texten under formuläret */
+
 .letter-hint{
   margin-top: 6px;
   font-size: .95rem;
@@ -152,12 +150,12 @@
 }
 /* ========= LAYOUT-GRID FÖR SIDA ========= */
 
-/* Wrapper för sidans sektioner på arket */
+
 /* ===== Innehållsgrid (mobile-first) ===== */
 .memorial-grid{
   display: grid;
   gap: 20px;
-  /* Mobil: en kolumn i rätt ordning */
+
   grid-template-columns: 1fr;
   grid-template-areas:
     "hero"
@@ -190,7 +188,6 @@
   }
 }
 
-/* Koppla sektioner till grid-areas */
 .section-hero    { grid-area: hero; }
 .section-bio     { grid-area: bio; }
 .section-body    { grid-area: body; }
@@ -213,7 +210,7 @@
 .bio-text{
   white-space: pre-wrap;
   line-height: 1.6;
-  max-height: 10.5em;          /* ~6–7 rader, justera efter behov */
+  max-height: 10.5em;          
   overflow: hidden;
   transition: max-height .25s ease;
 }
@@ -232,34 +229,33 @@
   padding: 0;
 }
 
-/* Justera kortens marginaler så de inte “knuffar” varandra */
+
 .detail-body,
 .letters,
 .grid.cards {
-  margin: 0;       /* vi låter griden sköta avstånden */
+  margin: 0;       
 }
 
-/* Gör kortens innehåll konsekvent */
+
 .detail-body h3,
 .letters h3,
 .grid.cards h3 {
   margin-top: 0;
 }
 
-/* Ett smalare, centrerat formulär-kort när vi vill (används på AddNewMemorial) */
+
 .form-narrow {
   max-width: 720px;
   margin-inline: auto;
 }
 
-/* Hjälpklasser för jämnare form-spacing om du vill förstärka det */
 .form-stack > label { margin-top: 8px; font-weight: 500; }
 .form-stack .input, .form-stack textarea, .form-stack select { margin-top: 4px; }
 
-/* Radlayout för små grupper (du använder .row inline) */
+
 .row { display: flex; gap: 12px; }
 
-/* stacka "Skriv ett brev" vertikalt och ge full bredd */
+
 .letter-form{
   display: flex;
   flex-direction: column;
@@ -272,7 +268,164 @@
   box-sizing: border-box;
 }
 
-/* (FAB styles + glow already present in your file) */
+/* ================= FAB (brevlåda) ================= */
 
+.fab {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 5;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+
+.fab img {
+  display: block;
+  width: clamp(120px, 20vw, 250px); 
+  height: auto;
+  filter: drop-shadow(0 6px 16px rgba(0,0,0,.45));
+  transition: transform .15s ease;
+}
+
+.fab:hover img {
+  transform: translateY(-1px) scale(1.03);
+}
+
+/* Glow-animation när ett brev skickats */
+@keyframes glow {
+  0%   { transform: scale(1);   filter: drop-shadow(0 6px 16px rgba(0,0,0,.45)) brightness(1); }
+  30%  { transform: scale(1.2); filter: drop-shadow(0 10px 24px rgba(0,0,0,.55)) brightness(1.8); }
+  60%  { transform: scale(1.05);filter: drop-shadow(0 8px 20px rgba(0,0,0,.5)) brightness(1.3); }
+  100% { transform: scale(1);   filter: drop-shadow(0 6px 16px rgba(0,0,0,.45)) brightness(1); }
+}
+
+.fab.sent img {
+  animation: glow 1.2s ease;
+}
+
+
+/* ===== AddNewMemorial – polish ===== */
+
+.form-card {
+  max-width: 820px;
+  margin-inline: auto;
+  padding: clamp(16px, 2.2vw, 24px);
+}
+
+.form-header h2 {
+  margin: 0 0 4px 0;
+}
+.form-header .muted {
+  margin: 0 0 10px 0;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 14px;
+}
+@media (min-width: 680px) {
+  .form-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+  .form-field--full {
+    grid-column: 1 / -1;
+  }
+}
+
+.form-field {
+  display: grid;
+  gap: 6px;
+}
+.form-label {
+  font-weight: 600;
+  letter-spacing: .2px;
+}
+
+
+.input, .input[type="date"], textarea.input {
+  background: rgba(255,255,255,0.06);
+  border: 1px solid rgba(255,255,255,0.16);
+  border-radius: 10px;
+  padding: 10px 12px;
+  color: #f1eee7;
+  outline: none;
+}
+.input:focus, textarea.input:focus {
+  border-color: rgba(255,255,255,0.32);
+  box-shadow: 0 0 0 3px rgba(255,255,255,0.12);
+}
+
+
+.form-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 16px;
+  margin-top: 6px;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(255,255,255,0.06);
+  border: 1px solid rgba(255,255,255,0.16);
+  border-radius: 999px;
+  padding: 8px 12px;
+  cursor: pointer;
+}
+.chip input { transform: translateY(1px); }
+
+.upload {
+  display: inline-block;
+  margin-top: 6px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  border: 1px dashed rgba(255,255,255,0.28);
+  background: rgba(255,255,255,0.05);
+  cursor: pointer;
+  user-select: none;
+}
+
+.thumbs {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: 10px;
+  margin-top: 10px;
+}
+.thumbs img {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  border-radius: 10px;
+  border: 1px solid rgba(255,255,255,0.15);
+}
+.thumbs-more {
+  align-self: center;
+  justify-self: center;
+  opacity: .8;
+}
+
+.form-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 14px;
+}
+
+.btn.primary {
+  background: #0a63d1;
+  border: 0;
+  border-radius: 10px;
+  padding: 10px 16px;
+  color: #fff;
+  font-weight: 600;
+  cursor: pointer;
+}
+.btn.primary:disabled {
+  opacity: .6;
+  cursor: default;
+}
 
 
