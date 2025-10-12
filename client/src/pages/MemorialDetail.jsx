@@ -4,6 +4,7 @@ import { Link, useParams } from 'react-router-dom';
 import api from '../api';
 import Gallery from '../components/Gallery';
 import SiteHeader from '../components/SiteHeader';
+import useMe from '../hooks/useMe';
 
 import wallMobile from '../assets/images/lantern-wall-mobile.webp';
 import wallDesktop from '../assets/images/lantern-wall.webp';
@@ -12,6 +13,7 @@ import letterBox from '../assets/images/letterbox.png';
 
 import '../styles/memorialdetail.css';
 
+/* ===== Bio-sektion (enbart presentation) ===== */
 function BioSection({ memorial }) {
   const [open, setOpen] = React.useState(false);
   if (!memorial) return null;
@@ -46,6 +48,7 @@ function BioSection({ memorial }) {
 
 export default function MemorialDetail({ preview = false }) {
   const { slug } = useParams();
+  const { user: me } = useMe();
 
   const [data, setData] = useState(null);
   const [entries, setEntries] = useState([]);
@@ -55,6 +58,19 @@ export default function MemorialDetail({ preview = false }) {
   const [justSent, setJustSent] = useState(false);
 
   const id = useMemo(() => data?.memorial?.id, [data]);
+  const memorial = data?.memorial;
+
+  // Förberett bildobjekt åt galleriet (med stöd för srcset när det finns)
+  const preparedImages = images.map((img) => ({
+    src: img.src || img.imageUrl,
+    srcset: img.srcset || undefined,
+    sizes: '(max-width: 700px) 92vw, (max-width: 1200px) 80vw, 980px',
+    alt: img.caption || '',
+  }));
+
+  // Behörighet
+  const canEdit =
+    !!me && (me.role === 'admin' || me.id === (memorial?.ownerId ?? -1));
 
   // Hämta memorial + related via slug
   useEffect(() => {
@@ -90,7 +106,6 @@ export default function MemorialDetail({ preview = false }) {
     try {
       setLoading(true);
 
-      // POST med nya api-hjälparen
       await api(`/memorials/${id}/entries`, {
         method: 'POST',
         body: payload,
@@ -102,7 +117,7 @@ export default function MemorialDetail({ preview = false }) {
       const rows = await api(`/memorials/${id}/entries`);
       setEntries(rows ?? []);
 
-      // visa “glow” en kort stund
+      // Animera “glow” en kort stund
       setJustSent(true);
       setTimeout(() => setJustSent(false), 1200);
     } catch (err) {
@@ -114,7 +129,7 @@ export default function MemorialDetail({ preview = false }) {
   };
 
   if (!data) return <div className="container">Laddar…</div>;
-  const { memorial, related } = data;
+  const { related } = data;
 
   return (
     <section
@@ -125,19 +140,25 @@ export default function MemorialDetail({ preview = false }) {
         '--bg-desktop': `url(${wallDesktop})`,
       }}
     >
-      <SiteHeader />
+      {/* Titel = den avlidnes namn */}
+      <SiteHeader titleOverride={memorial?.name || ''} />
 
       <div className="memorial-sheet">
         <div className="memorial-grid">
           {/* Bildspel */}
-          <div className="detail-hero section-hero">
-            {images.length > 0 ? <Gallery images={images} /> : null}
+          <div className="detail-hero section-hero" style={{ position: 'relative' }}>
+            {canEdit && memorial?.slug && (
+              <Link className="edit-chip" to={`/memorial/${memorial.slug}/edit`}>
+                Redigera
+              </Link>
+            )}
+            {preparedImages.length > 0 ? <Gallery images={preparedImages} /> : null}
           </div>
 
           {/* Bio */}
           <BioSection memorial={memorial} />
 
-          {/* Formulär */}
+          {/* Brevformulär */}
           <div className="detail-body section-body">
             <form id="letter-form" onSubmit={addEntry} className="letter-form" noValidate>
               <h3>Skriv ett brev</h3>
@@ -165,7 +186,7 @@ export default function MemorialDetail({ preview = false }) {
             </p>
           </div>
 
-          {/* Lista av brev */}
+          {/* Tidigare brev */}
           <div className="letters hero-card section-letters">
             <h3 className="mt-3">Tidigare brev</h3>
             {entries.length === 0 && <div className="muted">Inga brev ännu.</div>}
@@ -185,7 +206,7 @@ export default function MemorialDetail({ preview = false }) {
             ))}
           </div>
 
-          {/* Skicka-knapp (brevlåda) */}
+          {/* Skicka-knapp (brevlådan) */}
           <button
             className={`fab ${justSent ? 'sent' : ''}`}
             type="submit"

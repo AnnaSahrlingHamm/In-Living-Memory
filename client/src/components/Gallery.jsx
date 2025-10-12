@@ -1,41 +1,48 @@
-import React, { useEffect, useState, useMemo, useCallback } from "react";
-import '../styles/gallery.css'
-import api from "../api";
+import React from "react";
+import "../styles/gallery.css";
 
+/**
+ * images: Array av objekt från API:t
+ *  - src:    primär URL (t.ex. 1200/1600px)
+ *  - srcset: "480w, 800w, 1200w, 1600w" variantsträng
+ *  - alt:    valfritt
+ */
+export default function Gallery({ images = [] }) {
+  const [i, setI] = React.useState(0);
+  const go = (d) => setI((v) => (images.length ? (v + d + images.length) % images.length : 0));
+  if (!images.length) return null;
 
-export default function Gallery({ images = [], auto = true, interval = 4000 }){
-const [idx, setIdx] = useState(0);
-const has = images?.length || 0;
+  const it = images[i];
 
+  return (
+    <div className="resp gallery">
+      <button className="nav prev" onClick={() => go(-1)} aria-label="Föregående">‹</button>
 
-useEffect(()=>{
-if (!auto || has < 2) return;
-const t = setInterval(()=> setIdx(i => (i+1)%has), interval);
-return ()=> clearInterval(t);
-}, [auto, interval, has]);
+      <picture>
+        {/* valfri framtids-hook för AVIF */}
+        {/* <source type="image/avif" srcSet={it.srcsetAvif} sizes={it.sizes} /> */}
+        <img
+          src={it.src}
+          srcSet={it.srcset}
+          sizes={it.sizes || "(max-width: 700px) 92vw, (max-width: 1200px) 80vw, 980px"}
+          alt={it.alt || ""}
+          loading="lazy"
+          decoding="async"
+        />
+      </picture>
 
+      <button className="nav next" onClick={() => go(+1)} aria-label="Nästa">›</button>
 
-const go = useCallback((d)=> setIdx(i => (i + d + has) % has), [has]);
-if (!has) return null;
-
-
-return (
-<div className="gallery">
-  <img src={`http://localhost:3000${images[idx].imageUrl}`} alt="" />
-  {has > 1 && (
-    <>
-      <button onClick={() => go(-1)}>‹</button>
-      <button onClick={() => go(1)}>›</button>
-      <div className="gallery-dots">
-        {images.map((_, i) => (
-          <span
-            key={i}
-            className={i === idx ? "active" : ""}
-            onClick={() => setIdx(i)}
+      <div className="dots">
+        {images.map((_, idx) => (
+          <button
+            key={idx}
+            aria-label={`Bild ${idx + 1}`}
+            className={idx === i ? "dot active" : "dot"}
+            onClick={() => setI(idx)}
           />
         ))}
       </div>
-    </>
-  )}
-</div>
-)}
+    </div>
+  );
+}

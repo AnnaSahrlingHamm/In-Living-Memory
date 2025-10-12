@@ -5,6 +5,7 @@ import MyMemorials from './pages/MyMemorials'
 import MemorialDetail from './pages/MemorialDetail'
 import AddNewMemorial from './pages/AddNewMemorial'
 import PrivateRoute from './components/PrivateRoute'
+import EditMemorial from './pages/EditMemorial';
 
 export default function App() {
   console.log("[App] render");
@@ -40,6 +41,14 @@ export default function App() {
         element={
           <PrivateRoute>
             <MemorialDetail />
+          </PrivateRoute>
+        }
+      />
+      <Route
+        path="/memorial/:slug/edit"
+        element={
+          <PrivateRoute>
+            <EditMemorial />
           </PrivateRoute>
         }
       />

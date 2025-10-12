@@ -39,8 +39,7 @@
 
 
 .navbar,
-.memorial-sheet,
-.fab{
+.memorial-sheet{
   position: relative;
   z-index: 2;
 }
@@ -93,6 +92,7 @@
   object-fit: cover;
 }
 
+
 /* Textkortet */
 .detail-body {
   background: rgba(15, 15, 15, 0.85);
@@ -109,37 +109,6 @@
   border-radius: 16px;
   padding: clamp(14px, 2.5vw, 22px);
 }
-
-
-.fab{
-  position: fixed;
-  right: 20px;
-  bottom: 20px;
-  z-index: 5;
-  background: transparent;
-  border: 0;
-  padding: 0;
-  cursor: pointer;
-}
-
-.fab img{
-  display: block;
-  width: clamp(120px, 20vw, 250px);
-  height: auto;
-  filter: drop-shadow(0 6px 16px rgba(0,0,0,.45));
-  transition: transform .15s ease;
-}
-
-.fab:hover img{ transform: translateY(-1px) scale(1.03); }
-
-
-@keyframes glow {
-  0%   { transform: scale(1);   filter: drop-shadow(0 6px 16px rgba(0,0,0,.45)) brightness(1); }
-  30%  { transform: scale(1.2); filter: drop-shadow(0 10px 24px rgba(0,0,0,.55)) brightness(1.8); }
-  60%  { transform: scale(1.05);filter: drop-shadow(0 8px 20px rgba(0,0,0,.5)) brightness(1.3); }
-  100% { transform: scale(1);   filter: drop-shadow(0 6px 16px rgba(0,0,0,.45)) brightness(1); }
-}
-.fab.sent img{ animation: glow 1.2s ease; }
 
 
 .letter-hint{
@@ -270,6 +239,7 @@
 
 /* ================= FAB (brevlåda) ================= */
 
+/* ================= FAB (brevlåda) – ENKEL OCH ENDA KÄLLAN ================= */
 .fab {
   position: fixed;
   right: 20px;
@@ -283,7 +253,7 @@
 
 .fab img {
   display: block;
-  width: clamp(120px, 20vw, 250px); 
+  width: clamp(120px, 20vw, 250px);
   height: auto;
   filter: drop-shadow(0 6px 16px rgba(0,0,0,.45));
   transition: transform .15s ease;
@@ -294,16 +264,21 @@
 }
 
 /* Glow-animation när ett brev skickats */
-@keyframes glow {
+@keyframes glowPulse {
   0%   { transform: scale(1);   filter: drop-shadow(0 6px 16px rgba(0,0,0,.45)) brightness(1); }
   30%  { transform: scale(1.2); filter: drop-shadow(0 10px 24px rgba(0,0,0,.55)) brightness(1.8); }
-  60%  { transform: scale(1.05);filter: drop-shadow(0 8px 20px rgba(0,0,0,.5)) brightness(1.3); }
+  60%  { transform: scale(1.05);filter: drop-shadow(0 8px 20px rgba(0,0,0,.5))  brightness(1.3); }
   100% { transform: scale(1);   filter: drop-shadow(0 6px 16px rgba(0,0,0,.45)) brightness(1); }
 }
 
 .fab.sent img {
-  animation: glow 1.2s ease;
+  /* gyllene skimmer + puls */
+  filter:
+    drop-shadow(0 0 6px rgba(255,215,0,.9))
+    drop-shadow(0 0 16px rgba(255,225,120,.6));
+  animation: glowPulse 1.2s ease;
 }
+
 
 
 /* ===== AddNewMemorial – polish ===== */
@@ -427,5 +402,37 @@
   opacity: .6;
   cursor: default;
 }
+
+.sheet-actions{
+  display:flex;
+  justify-content:flex-end;
+  margin: 4px 4px -8px; /* lite tight ovanför korten */
+}
+.edit-link{
+  display:inline-flex;
+  align-items:center;
+  gap:.5ch;
+  padding:8px 12px;
+  border-radius:10px;
+  border:1px solid rgba(255,255,255,.25);
+  background: rgba(255,255,255,.06);
+  color:#eae7e1;
+  text-decoration:none;
+}
+.edit-link:hover{
+  border-color: rgba(255,255,255,.4);
+  background: rgba(255,255,255,.1);
+}
+
+.btn.small{ font-size:.95rem; padding:.45rem .75rem; border-radius:10px; }
+
+.edit-chip{
+  position:absolute; right:12px; top:12px;
+  background:rgba(0,0,0,.55); color:#fff;
+  padding:.35rem .6rem; border-radius:999px;
+  border:1px solid rgba(255,255,255,.2);
+  text-decoration:none; font-size:.9rem; backdrop-filter: blur(4px);
+}
+.edit-chip:hover{ background:rgba(0,0,0,.7); }
 
 
