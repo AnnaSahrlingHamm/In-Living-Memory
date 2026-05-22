@@ -6,20 +6,31 @@ export default function useMe() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    let alive = true;
-    (async () => {
+    const controller = new AbortController();
+
+    async function fetchUser() {
       try {
-        const res = await api("/auth/me");
-        if (!alive) return;
+        const res = await api("/auth/me", {
+          signal: controller.signal,
+        });
+
         setUser(res?.user ?? null);
-      } catch (e) {
-        if (!alive) return;
-        setUser(null);
+      } catch (err) {
+        if (err.name !== "AbortError") {
+          setUser(null);
+        }
       } finally {
-        if (alive) setLoading(false);
+        if (!controller.signal.aborted) {
+          setLoading(false);
+        }
       }
-    })();
-    return () => { alive = false; };
+    }
+
+    fetchUser();
+
+    return () => {
+      controller.abort();
+    };
   }, []);
 
   return { user, loading };
