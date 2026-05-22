@@ -31,7 +31,7 @@ export default function Login() {
       if (!me?.user) throw new Error("Server returned no session after login.");
 
       
-      navigate("/mymemorials", { replace: true });
+      navigate(location.state?.from?.pathname || "/mymemorials");
     } catch (err) {
       console.error("[Login] error:", err);
       setError(err.message || "Inloggningen misslyckades");
