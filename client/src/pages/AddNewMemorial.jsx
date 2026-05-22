@@ -1,7 +1,7 @@
 // src/pages/AddNewMemorial.jsx
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import api from "../api";                   
+import api from "../services/api";                   
 import SiteHeader from "../components/SiteHeader";
 
 import wallMobile from "../assets/images/lantern-wall-mobile.webp";

@@ -1,7 +1,7 @@
 // src/pages/MyMemorials.jsx
 import React, { useEffect, useState } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
-import  api  from '../api'
+import  api  from '../services/api'
 import '../styles/mymemorials.css'
 import {
   HOTSPOTS_3x3_MOBILE,

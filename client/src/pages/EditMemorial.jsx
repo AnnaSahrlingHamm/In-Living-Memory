@@ -1,7 +1,7 @@
 // src/pages/EditMemorial.jsx
 import React, { useEffect, useMemo, useState } from "react";
 import { useNavigate, useParams, Link } from "react-router-dom";
-import api from "../api";
+import api from "../services/api";
 import SiteHeader from "../components/SiteHeader";
 
 import wallMobile from "../assets/images/lantern-wall-mobile.webp";

@@ -1,7 +1,7 @@
 // src/pages/MemorialDetail.jsx
 import React, { useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import api from '../api';
+import api from '../services/api';
 import Gallery from '../components/Gallery';
 import SiteHeader from '../components/SiteHeader';
 import useMe from '../hooks/useMe';

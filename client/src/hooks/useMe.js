@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import api from "../api";
+import api from "../services/api";
 
 export default function useMe() {
   const [user, setUser] = useState(null);

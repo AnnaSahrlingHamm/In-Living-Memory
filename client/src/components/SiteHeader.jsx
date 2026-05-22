@@ -3,7 +3,7 @@ import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import useMe from '../hooks/useMe';       
 import NavBar from './NavBar';
-import api from '../api';
+import api from '../services/api';
 
 export default function SiteHeader({ titleOverride }) {
   const { user, loading } = useMe();      
