@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 import api from "../services/api";
 import "../styles/login.css";
 
@@ -8,13 +8,13 @@ export default function Login() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
-  const navigate = useNavigate();
+  const navigate = useNavigate()
+  const location = useLocation();
 
   const onSubmit = async (e) => {
     e.preventDefault();
     setError("");
     setLoading(true);
-    console.log("[Login] submit fired", { email });
 
     try {
      
@@ -22,18 +22,14 @@ export default function Login() {
         method: "POST",
         body: { email, password },
       });
-      console.log("[Login] /auth/login ok:", loginRes);
-
      
       const me = await api("/auth/me");
-      console.log("[Login] /auth/me:", me);
 
       if (!me?.user) throw new Error("Server returned no session after login.");
 
-      
-      navigate(location.state?.from?.pathname || "/mymemorials");
+      const from = location.state?.from?.pathname || "/mymemorials";
+      navigate(from, { replace: true });
     } catch (err) {
-      console.error("[Login] error:", err);
       setError(err.message || "Inloggningen misslyckades");
     } finally {
       setLoading(false);

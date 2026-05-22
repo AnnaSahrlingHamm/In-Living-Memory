@@ -10,6 +10,7 @@ import wallMobile from '../assets/images/lantern-wall-mobile.webp';
 import wallDesktop from '../assets/images/lantern-wall.webp';
 import wallTablet from '../assets/images/lantern-wall.webp';
 import letterBox from '../assets/images/letterbox.png';
+import BioSection from '../components/BioSection';
 
 import '../styles/memorialdetail.css';
 
@@ -56,17 +57,20 @@ export default function MemorialDetail({ preview = false }) {
   const [form, setForm] = useState({ title: '', body: '' });
   const [loading, setLoading] = useState(false);
   const [justSent, setJustSent] = useState(false);
+  const [error, setError] = useState("");
 
   const id = useMemo(() => data?.memorial?.id, [data]);
   const memorial = data?.memorial;
 
   // Förberett bildobjekt åt galleriet (med stöd för srcset när det finns)
-  const preparedImages = images.map((img) => ({
-    src: img.src || img.imageUrl,
-    srcset: img.srcset || undefined,
-    sizes: '(max-width: 700px) 92vw, (max-width: 1200px) 80vw, 980px',
-    alt: img.caption || '',
-  }));
+ const preparedImages = useMemo(() => {
+    return images.map((img) => ({
+      src: img.src || img.imageUrl,
+      srcset: img.srcset || undefined,
+      sizes: "(max-width: 700px) 92vw, (max-width: 1200px) 80vw, 980px",
+      alt: img.caption || "",
+    }));
+}, [images]);
 
   // Behörighet
   const canEdit =
@@ -74,9 +78,16 @@ export default function MemorialDetail({ preview = false }) {
 
   // Hämta memorial + related via slug
   useEffect(() => {
-    if (preview || !slug) return;
-    api(`/memorials/slug/${slug}`).then(setData).catch(console.error);
-  }, [slug, preview]);
+  if (preview || !slug) return;
+
+  setError("");
+
+  api(`/memorials/slug/${slug}`)
+    .then(setData)
+    .catch((err) => {
+      setError(err.message || "Kunde inte ladda minnessidan.");
+    });
+}, [slug, preview]);
 
   // Hämta brev och bilder när vi har ID
   useEffect(() => {
@@ -98,10 +109,10 @@ export default function MemorialDetail({ preview = false }) {
       title: (form.title || '').trim(),
       body: (form.body || '').trim(),
     };
-    if (!payload.body) {
-      alert('Skriv något i brevet innan du skickar.');
-      return;
-    }
+      if (!payload.body) {
+      setError("Brevet verkar vara tomt. Skriv några ord innan du skickar.");
+    return;
+  }
 
     try {
       setLoading(true);
@@ -112,6 +123,7 @@ export default function MemorialDetail({ preview = false }) {
       });
 
       setForm({ title: '', body: '' });
+      setError("");
 
       // Hämta uppdaterad lista
       const rows = await api(`/memorials/${id}/entries`);
@@ -122,13 +134,23 @@ export default function MemorialDetail({ preview = false }) {
       setTimeout(() => setJustSent(false), 1200);
     } catch (err) {
       console.error(err);
-      alert(err.message || 'Något gick fel när brevet skulle skickas.');
+
+      setError(
+        err.message ||
+          "Brevet kunde inte skickas just nu. Försök igen om en liten stund."
+      );
     } finally {
       setLoading(false);
     }
   };
 
-  if (!data) return <div className="container">Laddar…</div>;
+  if (!data && error) {
+  return <div className="container">{error}</div>;
+  }
+
+  if (!data) {
+    return <div className="container">Laddar…</div>;
+  }
   const { related } = data;
 
   return (
@@ -181,6 +203,12 @@ export default function MemorialDetail({ preview = false }) {
               />
             </form>
 
+              {error && (
+              <p className="letter-error" role="alert">
+                {error}
+              </p>
+            )}
+
             <p className="muted" style={{ marginTop: 6, textAlign: 'center' }}>
               Tryck på brevlådan för att skicka brevet
             </p>
@@ -194,7 +222,7 @@ export default function MemorialDetail({ preview = false }) {
               <div key={en.id} className="row-item">
                 <strong>{en.title || '—'}</strong>
                 <span className="muted">
-                  {new Date(en.createdAt).toLocaleDateString()}
+                  {new Date(en.createdAt).toLocaleDateString("sv-SE")}
                 </span>
                 <div
                   className="muted"
