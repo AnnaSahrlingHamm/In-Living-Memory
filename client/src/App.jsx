@@ -1,25 +1,17 @@
-// src/App.jsx
-import { Routes, Route, Navigate } from 'react-router-dom'
-import Login from './pages/Login'
-import MyMemorials from './pages/MyMemorials'
-import MemorialDetail from './pages/MemorialDetail'
-import AddNewMemorial from './pages/AddNewMemorial'
-import PrivateRoute from './components/PrivateRoute'
+import { Routes, Route, Navigate } from 'react-router-dom';
+
+import Login from './pages/Login';
+import MyMemorials from './pages/MyMemorials';
+import MemorialDetail from './pages/MemorialDetail';
+import AddNewMemorial from './pages/AddNewMemorial';
 import EditMemorial from './pages/EditMemorial';
+import PrivateRoute from './components/PrivateRoute';
 
 export default function App() {
-  console.log("[App] render");
   return (
     <Routes>
-        <Route path="/login" element={<Login />} />
-      <Route
-        path="/mymemorials"
-        element={
-          <PrivateRoute>
-            <MyMemorials />
-          </PrivateRoute>
-      }
-      />
+      <Route path="/login" element={<Login />} />
+
       <Route
         path="/mymemorials"
         element={
@@ -28,6 +20,7 @@ export default function App() {
           </PrivateRoute>
         }
       />
+
       <Route
         path="/addmemorial"
         element={
@@ -36,6 +29,7 @@ export default function App() {
           </PrivateRoute>
         }
       />
+
       <Route
         path="/memorial/:slug"
         element={
@@ -44,6 +38,7 @@ export default function App() {
           </PrivateRoute>
         }
       />
+
       <Route
         path="/memorial/:slug/edit"
         element={
@@ -55,5 +50,5 @@ export default function App() {
 
       <Route path="*" element={<Navigate to="/login" replace />} />
     </Routes>
-  )
+  );
 }
