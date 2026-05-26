@@ -29,6 +29,8 @@ export default function MemorialDetail({ preview = false }) {
   const id = useMemo(() => data?.memorial?.id, [data]);
   const memorial = data?.memorial;
 
+  console.log("Raw images from API:", images);
+
   // Förberett bildobjekt åt galleriet (med stöd för srcset när det finns)
  const preparedImages = useMemo(() => {
     return images.map((img) => ({
@@ -38,6 +40,8 @@ export default function MemorialDetail({ preview = false }) {
       alt: img.caption || "",
     }));
 }, [images]);
+
+console.log("Prepared images:", preparedImages);
 
   // Behörighet
   const canEdit =
