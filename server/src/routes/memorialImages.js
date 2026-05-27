@@ -45,9 +45,9 @@ function buildSrcSet(base) {
 
 // Försöker härleda basnamn från en URL i formatet "...-1200.webp"
 function tryExtractBaseFromUrl(url) {
-  const m = url.match(/^(.*)-(\d+)\.webp$/); // fångar upp "…-1200.webp"
+  const m = url.match(/\/?images\/memorials\/(.+)-(\d+)\.webp$/);
   if (!m) return null;
-  return m[1]; // basnamn utan "-1200.webp"
+  return m[1];
 }
 
 // Spara flera storlekar av en bildbuffer och returnera { base, src, srcset }

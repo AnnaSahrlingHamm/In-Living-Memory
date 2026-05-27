@@ -1,48 +1,82 @@
 import React from "react";
 import "../styles/gallery.css";
 
-/**
- * images: Array av objekt från API:t
- *  - src:    primär URL (t.ex. 1200/1600px)
- *  - srcset: "480w, 800w, 1200w, 1600w" variantsträng
- *  - alt:    valfritt
- */
 export default function Gallery({ images = [] }) {
   const [i, setI] = React.useState(0);
-  const go = (d) => setI((v) => (images.length ? (v + d + images.length) % images.length : 0));
-  if (!images.length) return null;
 
-  const it = images[i];
+  React.useEffect(() => {
+    if (i >= images.length) {
+      setI(0);
+    }
+  }, [images.length, i]);
+
+  const validImages = images.filter((img) => Boolean(img?.src));
+
+  const go = (d) => {
+    setI((v) =>
+      validImages.length ? (v + d + validImages.length) % validImages.length : 0
+    );
+  };
+
+  if (!validImages.length) return null;
+
+  const it = validImages[i];
 
   return (
     <div className="resp gallery">
-      <button className="nav prev" onClick={() => go(-1)} aria-label="Föregående">‹</button>
+      {validImages.length > 1 && (
+        <button
+          className="nav prev"
+          type="button"
+          onClick={() => go(-1)}
+          aria-label="Föregående bild"
+        >
+          ‹
+        </button>
+      )}
 
       <picture>
-        {/* valfri framtids-hook för AVIF */}
-        {/* <source type="image/avif" srcSet={it.srcsetAvif} sizes={it.sizes} /> */}
         <img
           src={it.src}
-          srcSet={it.srcset}
-          sizes={it.sizes || "(max-width: 700px) 92vw, (max-width: 1200px) 80vw, 980px"}
+          srcSet={it.srcset || undefined}
+          sizes={
+            it.sizes ||
+            "(max-width: 700px) 92vw, (max-width: 1200px) 80vw, 980px"
+          }
           alt={it.alt || ""}
           loading="lazy"
           decoding="async"
+          onError={(e) => {
+            console.warn("Image failed to load:", it.src);
+            e.currentTarget.style.display = "none";
+          }}
         />
       </picture>
 
-      <button className="nav next" onClick={() => go(+1)} aria-label="Nästa">›</button>
+      {validImages.length > 1 && (
+        <button
+          className="nav next"
+          type="button"
+          onClick={() => go(1)}
+          aria-label="Nästa bild"
+        >
+          ›
+        </button>
+      )}
 
-      <div className="dots">
-        {images.map((_, idx) => (
-          <button
-            key={idx}
-            aria-label={`Bild ${idx + 1}`}
-            className={idx === i ? "dot active" : "dot"}
-            onClick={() => setI(idx)}
-          />
-        ))}
-      </div>
+      {validImages.length > 1 && (
+        <div className="dots">
+          {validImages.map((_, idx) => (
+            <button
+              key={idx}
+              type="button"
+              aria-label={`Bild ${idx + 1}`}
+              className={idx === i ? "dot active" : "dot"}
+              onClick={() => setI(idx)}
+            />
+          ))}
+        </div>
+      )}
     </div>
   );
 }

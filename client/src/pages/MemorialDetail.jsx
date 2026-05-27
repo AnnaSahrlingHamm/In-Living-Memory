@@ -14,6 +14,27 @@ import BioSection from '../components/BioSection';
 
 import '../styles/memorialdetail.css';
 
+const API_ORIGIN = "http://localhost:3000";
+
+function prefixUrl(url) {
+  if (!url) return "";
+  if (url.startsWith("http")) return url;
+
+  return `${API_ORIGIN}${url.startsWith("/") ? url : `/${url}`}`;
+}
+
+function prefixSrcSet(srcset) {
+  if (!srcset) return undefined;
+
+  return srcset
+    .split(",")
+    .map((part) => {
+      const [url, width] = part.trim().split(" ");
+      return `${prefixUrl(url)} ${width}`;
+    })
+    .join(", ");
+}
+
 export default function MemorialDetail({ preview = false }) {
   const { slug } = useParams();
   const { user: me } = useMe();
@@ -29,19 +50,23 @@ export default function MemorialDetail({ preview = false }) {
   const id = useMemo(() => data?.memorial?.id, [data]);
   const memorial = data?.memorial;
 
-  console.log("Raw images from API:", images);
+const preparedImages = useMemo(() => {
+  return images
+    .map((img) => {
+      
+      const src = img.src || img.imageUrl || img.image_url || img.url;
 
-  // Förberett bildobjekt åt galleriet (med stöd för srcset när det finns)
- const preparedImages = useMemo(() => {
-    return images.map((img) => ({
-      src: img.src || img.imageUrl,
-      srcset: img.srcset || undefined,
-      sizes: "(max-width: 700px) 92vw, (max-width: 1200px) 80vw, 980px",
-      alt: img.caption || "",
-    }));
-}, [images]);
-
-console.log("Prepared images:", preparedImages);
+      return {
+        src: prefixUrl(src),
+        srcset: prefixSrcSet(img.srcset),
+        sizes:
+          img.sizes ||
+          "(max-width: 700px) 92vw, (max-width: 1200px) 80vw, 980px",
+        alt: img.caption || `Bild av ${memorial?.name}` || "Minnesbild",
+      };
+    })
+    .filter((img) => Boolean(img.src));
+}, [images, memorial?.name]);
 
   // Behörighet
   const canEdit =

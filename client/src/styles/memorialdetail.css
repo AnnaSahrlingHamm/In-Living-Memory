@@ -242,9 +242,9 @@
 /* ================= FAB (brevlåda) – ENKEL OCH ENDA KÄLLAN ================= */
 .fab {
   position: fixed;
-  right: 20px;
-  bottom: 20px;
-  z-index: 5;
+  right: clamp(12px, 3vw, 32px);
+  bottom: clamp(12px, 3vw, 32px);
+  z-index: 50;
   background: transparent;
   border: 0;
   padding: 0;
@@ -253,7 +253,8 @@
 
 .fab img {
   display: block;
-  width: clamp(120px, 20vw, 250px);
+  width: clamp(80px, 16vw, 150px);
+  max-width: 35vw;
   height: auto;
   filter: drop-shadow(0 6px 16px rgba(0,0,0,.45));
   transition: transform .15s ease;
@@ -302,6 +303,7 @@
   gap: 14px;
 }
 @media (min-width: 680px) {
+
   .form-grid {
     grid-template-columns: 1fr 1fr;
   }
