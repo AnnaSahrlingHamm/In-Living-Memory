@@ -99,6 +99,7 @@
   border: 1px solid rgba(255, 255, 255, 0.12);
   border-radius: 16px;
   padding: clamp(14px, 2.5vw, 22px);
+  margin-top: 1.4rem;
   color: #eae7e1;
 }
 
@@ -224,17 +225,49 @@
 
 .row { display: flex; gap: 12px; }
 
+/* ===== Brevtext ===== */
 
-.letter-form{
+.letter-body {
+  grid-column: 1 / -1;
+
+  white-space: pre-wrap;
+
+  line-height: 1.75;
+  letter-spacing: 0.01em;
+
+  margin-top: 0.45rem;
+
+  color: #d8d3ca;
+}
+
+/* ===== Brevformulär ===== */
+
+.letter-form {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+
+  gap: 0.9rem;
+}
+
+.letter-form h3 {
+  margin: 0 0 0.4rem 0;
+
+  line-height: 1.2;
 }
 
 .letter-form .input,
-.letter-form textarea{
+.letter-form textarea {
   width: 100%;
   box-sizing: border-box;
+
+  margin-bottom: 0;
+}
+
+.letter-hint,
+.detail-body .muted {
+  margin-top: 1.2rem;
+
+  line-height: 1.5;
 }
 
 /* ================= FAB (brevlåda) ================= */
@@ -463,6 +496,36 @@
     opacity: 1;
     transform: translateY(0);
   }
+}
+
+.edit-chip {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+
+  z-index: 50;
+
+  padding: 0.45rem 0.8rem;
+
+  border-radius: 999px;
+
+  background: rgba(0,0,0,.45);
+  border: 1px solid rgba(255,255,255,.14);
+
+  color: white;
+  text-decoration: none;
+  font-size: 0.9rem;
+
+  backdrop-filter: blur(8px);
+
+  transition:
+    background .2s ease,
+    transform .15s ease;
+}
+
+.edit-chip:hover {
+  background: rgba(0,0,0,.65);
+  transform: translateY(-1px);
 }
 
 

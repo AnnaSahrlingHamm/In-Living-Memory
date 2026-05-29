@@ -8,7 +8,7 @@ import wallMobile from "../assets/images/lantern-wall-mobile.webp";
 import wallTablet from "../assets/images/lantern-wall.webp";
 import wallDesktop from "../assets/images/lantern-wall.webp";
 
-import "../styles/memorialdetail.css"; // återanvänd gärna form-stilar
+import "../styles/memorialdetail.css";
 
 export default function EditMemorial() {
   const { slug } = useParams();
@@ -19,7 +19,10 @@ export default function EditMemorial() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
 
-  // formulär-state
+  const [images, setImages] = useState([]);
+  const [selectedFiles, setSelectedFiles] = useState([]);
+  const [uploading, setUploading] = useState(false);
+
   const [form, setForm] = useState({
     name: "",
     bio: "",
@@ -30,16 +33,19 @@ export default function EditMemorial() {
     allowGuestLetters: true,
   });
 
-  // 1) Hämta memorial via slug
   useEffect(() => {
     let alive = true;
+
     setLoading(true);
     setError("");
+
     api(`/memorials/slug/${slug}`)
       .then((data) => {
         if (!alive) return;
+
         const m = data?.memorial;
         setMemorial(m || null);
+
         if (m) {
           setForm({
             name: m.name ?? "",
@@ -53,11 +59,22 @@ export default function EditMemorial() {
         }
       })
       .catch((e) => setError(e.message || "Kunde inte hämta minnessidan."))
-      .finally(() => alive && setLoading(false));
+      .finally(() => {
+        if (alive) setLoading(false);
+      });
+
     return () => {
       alive = false;
     };
   }, [slug]);
+
+  useEffect(() => {
+    if (!memorial?.id) return;
+
+    api(`/memorials/${memorial.id}/images`)
+      .then((imgs) => setImages(imgs ?? []))
+      .catch(console.error);
+  }, [memorial?.id]);
 
   const canSave = useMemo(
     () => !!form.name && form.name.trim().length > 0 && !saving,
@@ -68,18 +85,50 @@ export default function EditMemorial() {
     const { name, value } = e.target;
     setForm((f) => ({ ...f, [name]: value }));
   }
+
   function onCheck(e) {
     const { name, checked } = e.target;
     setForm((f) => ({ ...f, [name]: checked }));
   }
 
-  // 2) Spara (PUT)
+  function onFileChange(e) {
+    setSelectedFiles([...e.target.files]);
+  }
+
+  async function uploadImages() {
+    if (!memorial?.id || selectedFiles.length === 0) return;
+
+    const formData = new FormData();
+
+    selectedFiles.forEach((file) => {
+      formData.append("images", file);
+    });
+
+    try {
+      setUploading(true);
+      setError("");
+
+      const uploaded = await api(`/memorials/${memorial.id}/images`, {
+        method: "POST",
+        body: formData,
+      });
+
+      setImages((prev) => [...prev, ...(uploaded ?? [])]);
+      setSelectedFiles([]);
+    } catch (e) {
+      setError(e.message || "Kunde inte ladda upp bilderna.");
+    } finally {
+      setUploading(false);
+    }
+  }
+
   async function onSubmit(e) {
     e.preventDefault();
     if (!memorial || !canSave) return;
 
     setSaving(true);
     setError("");
+
     try {
       const payload = {
         name: form.name.trim(),
@@ -91,17 +140,14 @@ export default function EditMemorial() {
         allowGuestLetters: form.allowGuestLetters,
       };
 
-      // Din backend gör slugify + makeUniqueSlug och returnerar den nya raden
       const updated = await api(`/memorials/${memorial.id}`, {
         method: "PUT",
         body: payload,
       });
 
-      // Navigera till ev. ny slug
       const nextSlug = updated?.slug || memorial.slug;
       navigate(`/memorial/${nextSlug}`);
     } catch (e) {
-      // 401/403 från servern blir ett Error här via api() helpern
       setError(e.message || "Kunde inte spara ändringarna.");
     } finally {
       setSaving(false);
@@ -111,6 +157,7 @@ export default function EditMemorial() {
   if (loading) {
     return <div className="container">Laddar…</div>;
   }
+
   if (!memorial) {
     return (
       <div className="container">
@@ -215,6 +262,41 @@ export default function EditMemorial() {
                 placeholder="Skriv en minnestext eller biografi…"
               />
             </label>
+
+            <div className="form-field form-field--full">
+              <span className="form-label">Bilder</span>
+
+              <input
+                className="input"
+                type="file"
+                accept="image/*"
+                multiple
+                onChange={onFileChange}
+                disabled={uploading}
+              />
+
+              <button
+                type="button"
+                className="btn"
+                onClick={uploadImages}
+                disabled={uploading || selectedFiles.length === 0}
+                style={{ marginTop: 10 }}
+              >
+                {uploading ? "Laddar upp…" : "Ladda upp bilder"}
+              </button>
+
+              {selectedFiles.length > 0 && (
+                <p className="muted" style={{ marginTop: 8 }}>
+                  {selectedFiles.length} vald(a) bild(er).
+                </p>
+              )}
+
+              {images.length > 0 && (
+                <p className="muted" style={{ marginTop: 8 }}>
+                  {images.length} bild(er) finns på minnessidan.
+                </p>
+              )}
+            </div>
           </div>
 
           <div className="form-row" style={{ marginTop: 8 }}>
@@ -253,6 +335,7 @@ export default function EditMemorial() {
             >
               Avbryt
             </button>
+
             <button className="btn primary" type="submit" disabled={!canSave}>
               {saving ? "Sparar…" : "Spara ändringar"}
             </button>

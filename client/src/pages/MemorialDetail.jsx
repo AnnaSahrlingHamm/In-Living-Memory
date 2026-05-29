@@ -180,7 +180,6 @@ const preparedImages = useMemo(() => {
           <div className="detail-body section-body">
             <form id="letter-form" onSubmit={addEntry} className="letter-form" noValidate>
               <h3>Skriv ett brev</h3>
-              <br />
               <input
                 className="input"
                 placeholder="Titel (valfritt)"
@@ -220,10 +219,7 @@ const preparedImages = useMemo(() => {
                 <span className="muted">
                   {new Date(en.createdAt).toLocaleDateString("sv-SE")}
                 </span>
-                <div
-                  className="muted"
-                  style={{ gridColumn: '1 / -1', whiteSpace: 'pre-wrap' }}
-                >
+                <div className="letter-body">
                   {en.body}
                 </div>
               </div>
