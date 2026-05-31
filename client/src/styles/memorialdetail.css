@@ -286,7 +286,7 @@
 
 .fab img {
   display: block;
-  width: clamp(80px, 16vw, 150px);
+  width: clamp(110px, 18vw, 220px);
   max-width: 35vw;
   height: auto;
   filter: drop-shadow(0 6px 16px rgba(0,0,0,.45));
