@@ -21,6 +21,7 @@ build/
 .env
 .env.local
 .env.*.local
+.env.*
 
 # =========================
 # Logs
@@ -62,5 +63,7 @@ server/public/uploads/
 *-journal
 *-wal
 *-shm
+data/
 
 server/src/utils/imageVariants.js
+
